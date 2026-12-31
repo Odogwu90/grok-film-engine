@@ -5,7 +5,7 @@ from pathlib import Path
 
 from film_engine.parser import parse_script_file, parse_script_markdown
 
-GATEMAN_MD = Path("/workspace/films/The_Gateman_Part1.md")
+GATEMAN_MD = Path(__file__).resolve().parent.parent / "examples" / "The_Gateman_Part1.md"
 
 
 class TestScriptParser(unittest.TestCase):

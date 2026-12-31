@@ -402,6 +402,32 @@ def build_final_cut(
     )
     seg_files.append(end_card_mp4)
 
+    # Optional channel outro (e.g. branding/untold_lives_outro.mp4) appended after Part N end card
+    outro_used: Optional[Path] = None
+    outro_raw = str(cut_cfg.get("outro_path", "") or "").strip()
+    if outro_raw:
+        outro_cand = Path(outro_raw)
+        if outro_cand.exists() and outro_cand.is_file():
+            outro_seg = work_dir / "seg_outro.mp4"
+            outro_vf = (
+                f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                f"crop={width}:{height},fps={fps},setsar=1,format=yuv420p"
+            )
+            subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-y",
+                    "-i", str(outro_cand.resolve()),
+                    "-vf", outro_vf,
+                    "-af", "aresample=48000,aformat=channel_layouts=stereo",
+                    "-c:v", "libx264", "-crf", str(crf), "-preset", preset,
+                    "-c:a", "aac", "-b:a", abitrate,
+                    str(outro_seg),
+                ],
+                check=True,
+            )
+            seg_files.append(outro_seg)
+            outro_used = outro_cand.resolve()
+
     # Concat with hard cuts (relative filenames inside work_dir for Windows safety)
     concat_txt = work_dir / "concat.txt"
     concat_txt.write_text(
@@ -473,6 +499,7 @@ def build_final_cut(
         "final_mp4": str(final_abs),
         "contact_sheet": str(sheet_path) if sheet_path.exists() else "",
         "music_used": str(music_track) if music_track else None,
+        "outro_used": str(outro_used) if outro_used else None,
         "story_duration_seconds": story_end,
         "final_probe": final_probe,
         "subtitle_cues_count": len(all_cues),

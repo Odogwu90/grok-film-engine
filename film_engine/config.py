@@ -127,6 +127,13 @@ def load_config(config_path: Optional[str | Path] = None) -> Dict[str, Any]:
         candidate = ENGINE_ROOT / music_dir
         if candidate.exists():
             cfg["cut"]["music_folder"] = str(candidate)
+    outro_val = str(cfg["cut"].get("outro_path", "") or "").strip()
+    if outro_val:
+        outro_p = Path(outro_val)
+        if not outro_p.is_absolute() and not outro_p.exists():
+            candidate = ENGINE_ROOT / outro_p
+            if candidate.exists():
+                cfg["cut"]["outro_path"] = str(candidate)
     return cfg
 
 
