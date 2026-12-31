@@ -1,0 +1,67 @@
+{
+  "api": {
+    "base_url": "https://api.x.ai/v1",
+    "api_key_env": "XAI_API_KEY",
+    "timeout_seconds": 120,
+    "poll_interval_seconds": 5,
+    "poll_timeout_seconds": 900,
+    "max_retries": 3,
+    "retry_backoff_seconds": 3
+  },
+  "models": {
+    "writer": "grok-4.6",
+    "image": "grok-imagine-image-2.0",
+    "video": "grok-imagine-video-1.5"
+  },
+  "pricing": {
+    "video_per_second_usd": 0.14,
+    "image_per_unit_usd": 0.04,
+    "writer_per_call_usd": 0.02
+  },
+  "budget": {
+    "max_usd_per_film": 25,
+    "warn_at_fraction": 0.8
+  },
+  "generation": {
+    "concurrency": 3,
+    "aspect_ratio": "9:16",
+    "video_resolution": "720p",
+    "default_shot_duration": 8,
+    "max_shot_duration": 15,
+    "image_aspect_ratio": "9:16"
+  },
+  "qc": {
+    "whisper_model": "small.en",
+    "whisper_python": "",
+    "min_dialogue_match": 0.55,
+    "silence_threshold_db": -50,
+    "max_retakes_per_shot": 1,
+    "check_face_similarity": true,
+    "min_face_similarity": 0.45
+  },
+  "cut": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 18,
+    "preset": "medium",
+    "audio_bitrate": "192k",
+    "head_pad_seconds": 0.45,
+    "tail_pad_seconds": 0.45,
+    "min_non_dialogue_seconds": 5,
+    "max_non_dialogue_seconds": 7,
+    "hook_duration_seconds": 3,
+    "end_card_duration_seconds": 1.2,
+    "target_lufs": -14,
+    "music_folder": "music",
+    "music_duck_db": -18,
+    "font_name": "",
+    "font_file": "",
+    "max_trim_from_planned_seconds": 1.5
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8766,
+    "projects_dir": "projects"
+  }
+}

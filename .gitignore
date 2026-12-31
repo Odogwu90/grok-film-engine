@@ -1,0 +1,10 @@
+projects/
+__pycache__/
+*.py[cod]
+.env
+*.mp4
+.venv*/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

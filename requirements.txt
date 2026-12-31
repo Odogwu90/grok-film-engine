@@ -1,0 +1,6 @@
+requests>=2.31.0
+Pillow>=10.0.0
+# Optional: for Whisper word-level subtitle timing and dialogue QC
+# faster-whisper>=1.0.0
+# Optional: for YAML config files (JSON config works out of the box)
+# PyYAML>=6.0.0

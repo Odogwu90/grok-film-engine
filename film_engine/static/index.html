@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grok Film Engine</title>
+<style>
+  :root { --bg:#0f1117; --card:#181c26; --border:#2a3142; --text:#eef1f7; --muted:#9aa4b8; --accent:#f59e0b; --ok:#22c55e; --err:#ef4444; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  header h1 { margin:0; font-size:20px; }
+  header span { color:var(--muted); font-size:13px; }
+  main { max-width:1180px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns:300px 1fr; gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+  h2, h3 { margin:0 0 12px 0; font-size:16px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+  input, textarea, select { width:100%; background:#10131b; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-family:inherit; }
+  textarea { min-height:130px; resize:vertical; }
+  button { background:var(--accent); color:#111; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button.secondary { background:#2a3142; color:var(--text); }
+  button:disabled { opacity:0.5; cursor:not-allowed; }
+  .proj-item { padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer; }
+  .proj-item.active { border-color:var(--accent); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; background:#2a3142; color:var(--text); }
+  .badge.ok { background:#14532d; color:#86efac; }
+  .badge.err { background:#7f1d1d; color:#fca5a5; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  .ref-card { background:#10131b; border:1px solid var(--border); border-radius:8px; padding:8px; text-align:center; }
+  .ref-card img { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:6px; background:#000; }
+  .shot-row { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1px solid var(--border); font-size:13px; }
+  video { width:100%; max-width:340px; border-radius:10px; background:#000; display:block; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grok Film Engine</h1>
+  <span>Standalone Short-Drama Studio · Reference-to-Video (9:16)</span>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>New Film</h2>
+      <label>Input Type</label>
+      <select id="mode">
+        <option value="script">Paste Script (Markdown)</option>
+        <option value="idea">Story Idea (Grok writes script)</option>
+      </select>
+      <label>Project Folder Name (optional)</label>
+      <input id="slug" placeholder="e.g. gateman_part2" />
+      <label>Script or Story Idea</label>
+      <textarea id="content" placeholder="Paste script markdown or write a 2-sentence story idea..."></textarea>
+      <label><input type="checkbox" id="mockMode" style="width:auto;margin-right:6px" /> Mock mode (offline, $0 cost)</label>
+      <div style="margin-top:10px">
+        <button id="createBtn" onclick="createFilm()">Create &amp; Generate Cast</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Projects</h2>
+      <div id="projectList" class="muted">Loading...</div>
+    </div>
+  </section>
+
+  <section id="detailPane">
+    <div class="card">
+      <h2>Select or create a film</h2>
+      <p class="muted">1. Paste a script or story idea. 2. Approve the cast &amp; location photos (regenerate any face you want). 3. Shoot all clips with locked voices, run Whisper QC, and download the tight-cut 9:16 MP4.</p>
+    </div>
+  </section>
+</main>
+<script>
+let activeSlug = null;
+let pollTimer = null;
+
+async function api(url, opts) {
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+async function loadProjects() {
+  const data = await api('/api/projects');
+  const el = document.getElementById('projectList');
+  if (!data.projects.length) { el.innerHTML = '<div class="muted">No projects yet.</div>'; return; }
+  el.innerHTML = data.projects.map(function(p) {
+    const cls = p.slug === activeSlug ? 'proj-item active' : 'proj-item';
+    const spent = (p.cost && p.cost.spent_usd != null) ? ('$' + Number(p.cost.spent_usd).toFixed(2)) : '$0.00';
+    return '<div class="' + cls + '" onclick="openProject(\'' + p.slug + '\')">' +
+      '<div><strong>' + p.title + '</strong></div>' +
+      '<div class="muted">' + p.stage + ' · ' + spent + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function createFilm() {
+  const mode = document.getElementById('mode').value;
+  const slug = document.getElementById('slug').value.trim();
+  const content = document.getElementById('content').value.trim();
+  const mock = document.getElementById('mockMode').checked;
+  if (!content) { alert('Please enter a script or story idea.'); return; }
+  const btn = document.getElementById('createBtn');
+  btn.disabled = true;
+  try {
+    const res = await api('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: mode, slug: slug, content: content, mock: mock })
+    });
+    activeSlug = res.slug;
+    await loadProjects();
+    await openProject(activeSlug);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function regenRef(slug, name) {
+  const note = prompt('Optional note for regenerating ' + name + ' (or leave blank):', '') || '';
+  const mock = document.getElementById('mockMode').checked;
+  await api('/api/projects/' + slug + '/regen', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, note: note, mock: mock })
+  });
+  await openProject(slug);
+}
+
+async function approveAndShoot(slug) {
+  const mock = document.getElementById('mockMode').checked;
+  await api('/api/projects/' + slug + '/approve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mock: mock })
+  });
+  await openProject(slug);
+}
+
+async function openProject(slug) {
+  activeSlug = slug;
+  await loadProjects();
+  const p = await api('/api/projects/' + slug);
+  const sc = p.script || {};
+  const cost = p.cost || { spent_usd: 0, max_usd: 25 };
+  const job = p.job || { running: false };
+  const ts = Date.now();
+
+  let html = '<div class="card">' +
+    '<div class="row" style="justify-content:space-between">' +
+      '<div><h2 style="margin:0">' + (sc.title || slug) + '</h2>' +
+      '<div class="muted">Stage: <strong>' + p.stage + '</strong> · Spent: $' + Number(cost.spent_usd || 0).toFixed(2) + ' / $' + Number(cost.max_usd || 25).toFixed(2) +
+      (job.running ? ' · <span class="badge">Running: ' + job.task + '</span>' : '') + '</div></div>' +
+      '<div class="row">' +
+        (!p.cast_approved && p.stage === 'cast_pending_approval' && !job.running
+          ? '<button onclick="approveAndShoot(\'' + slug + '\')">Approve Cast &amp; Shoot Film</button>' : '') +
+        '<button class="secondary" onclick="openProject(\'' + slug + '\')">Refresh</button>' +
+      '</div>' +
+    '</div>' +
+    (p.last_error ? '<div style="margin-top:8px"><span class="badge err">' + p.last_error + '</span></div>' : '') +
+  '</div>';
+
+  // Cast & places grid
+  const chars = sc.characters || [];
+  const places = sc.places || [];
+  if (chars.length || places.length) {
+    html += '<div class="card"><h3>Cast &amp; Locations</h3><div class="grid">';
+    chars.forEach(function(c) {
+      const imgUrl = '/files/' + slug + '/refs/char_' + c.slug + '.png?t=' + ts;
+      html += '<div class="ref-card"><img src="' + imgUrl + '" alt="' + c.name + '" />' +
+        '<div style="margin-top:6px"><strong>' + c.name + '</strong></div>' +
+        '<div class="muted">Voice: ' + (c.voice_id || '-') + '</div>' +
+        '<button class="secondary" style="margin-top:6px;font-size:12px" onclick="regenRef(\'' + slug + '\',\'' + c.name + '\')">Regenerate</button>' +
+      '</div>';
+    });
+    places.forEach(function(pl) {
+      const imgUrl = '/files/' + slug + '/refs/place_' + pl.slug + '.png?t=' + ts;
+      html += '<div class="ref-card"><img src="' + imgUrl + '" alt="' + pl.name + '" />' +
+        '<div style="margin-top:6px"><strong>' + pl.name + '</strong></div>' +
+        '<div class="muted">Location</div>' +
+        '<button class="secondary" style="margin-top:6px;font-size:12px" onclick="regenRef(\'' + slug + '\',\'' + pl.name + '\')">Regenerate</button>' +
+      '</div>';
+    });
+    html += '</div></div>';
+  }
+
+  // Shots progress
+  const shots = sc.shots || [];
+  if (shots.length) {
+    html += '<div class="card"><h3>Shots (' + shots.length + ')</h3>';
+    shots.forEach(function(s) {
+      const st = (p.shots && p.shots[s.id]) || { status: 'pending' };
+      const bcls = st.status === 'done' ? 'badge ok' : (st.status === 'failed' ? 'badge err' : 'badge');
+      const qcTxt = st.dialogue_match_score != null ? (' · QC match ' + Math.round(st.dialogue_match_score * 100) + '%') : '';
+      html += '<div class="shot-row"><div><strong>' + s.id + '</strong> ' + s.title + '<span class="muted">' + qcTxt + '</span></div>' +
+        '<span class="' + bcls + '">' + st.status + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  // Final video player
+  if (p.has_final) {
+    const vidUrl = '/files/' + slug + '/final.mp4?t=' + ts;
+    html += '<div class="card"><h3>Final Video (9:16)</h3>' +
+      '<video controls src="' + vidUrl + '"></video>' +
+      '<div class="row" style="margin-top:12px">' +
+        '<a href="' + vidUrl + '" download="' + slug + '_final.mp4"><button>Download MP4</button></a>' +
+        '<a href="/files/' + slug + '/report.json" target="_blank"><button class="secondary">View Report JSON</button></a>' +
+      '</div></div>';
+  }
+
+  document.getElementById('detailPane').innerHTML = html;
+
+  clearTimeout(pollTimer);
+  if (job.running) {
+    pollTimer = setTimeout(function() { openProject(slug); }, 3500);
+  }
+}
+
+loadProjects();
+</script>
+</body>
+</html>
