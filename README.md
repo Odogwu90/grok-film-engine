@@ -94,3 +94,20 @@ Then add one link/button in your Make a Film page on port 8765 pointing to `http
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Offline Directing Brain (No AI, No API Cost)
+
+By default, `writer.provider` is set to `"brain"`: a pure-Python offline directing brain with Nigerian-English *Untold Lives* story formulas (Hidden Identity, Revenge, Betrayal, Family Secret, Comeback, Comedy Skit), character/place/dialogue banks, multi-part series continuity, and an idea recycler (`film_engine/brain/history.json`) that avoids repeats and weights future picks by your 1–5 star ratings.
+
+```bash
+# Generate a 5-part series offline via CLI:
+py -m film_engine write --brain --genre hidden_identity --parts 5 --setting Lagos --out projects/my_series
+
+# Rate a finished film (1-5 stars) to teach the brain what you like:
+py -m film_engine rate --out projects/my_series --stars 5
+```
+
+## Local NVIDIA RTX Mode ($0 Per Film)
+
+Set `"generation.provider": "local_rtx"` in `config.default.json` to run FLUX.1-schnell (portraits), Wan 2.2 (5B or 14B video clips), Kokoro TTS (fixed offline voices), and LatentSync (lip-sync) on your own NVIDIA RTX PC via ComfyUI. See **[docs/RTX_SETUP.md](docs/RTX_SETUP.md)** for the plain-English setup guide.

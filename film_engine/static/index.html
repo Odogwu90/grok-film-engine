@@ -44,15 +44,41 @@
     <div class="card">
       <h2>New Film</h2>
       <label>Input Type</label>
-      <select id="mode">
+      <select id="mode" onchange="toggleBrainOpts()">
+        <option value="brain" selected>Let the brain write it (offline, $0)</option>
         <option value="script">Paste Script (Markdown)</option>
-        <option value="idea">Story Idea (Grok writes script)</option>
+        <option value="idea">Story Idea (xAI writes script)</option>
       </select>
+      <div id="brainOpts">
+        <label>Genre (optional)</label>
+        <select id="genre">
+          <option value="">Surprise me (weighted by ratings)</option>
+          <option value="hidden_identity">Hidden Identity (Rich in Disguise)</option>
+          <option value="revenge">Revenge &amp; Karma</option>
+          <option value="betrayal">Betrayal &amp; Secret</option>
+          <option value="family_secret">Family Secret</option>
+          <option value="comeback">Underdog Comeback</option>
+          <option value="comedy_skit">Nigerian Comedy Skit</option>
+        </select>
+        <div class="row" style="margin-top:4px">
+          <div style="flex:1"><label>Setting</label>
+            <select id="setting">
+              <option value="Lagos">Lagos</option>
+              <option value="Abuja">Abuja</option>
+              <option value="Village">Village</option>
+              <option value="London">London</option>
+            </select>
+          </div>
+          <div style="width:90px"><label>Parts</label>
+            <input id="parts" type="number" min="1" max="10" value="1" />
+          </div>
+        </div>
+      </div>
       <label>Project Folder Name (optional)</label>
       <input id="slug" placeholder="e.g. gateman_part2" />
       <label>Script or Story Idea</label>
       <textarea id="content" placeholder="Paste script markdown or write a 2-sentence story idea..."></textarea>
-      <label><input type="checkbox" id="mockMode" style="width:auto;margin-right:6px" /> Mock mode (offline, $0 cost)</label>
+      <label><input type="checkbox" id="mockMode" checked style="width:auto;margin-right:6px" /> Mock mode (offline, $0 cost)</label>
       <div style="margin-top:10px">
         <button id="createBtn" onclick="createFilm()">Create &amp; Generate Cast</button>
       </div>
@@ -95,22 +121,40 @@ async function loadProjects() {
   }).join('');
 }
 
+function toggleBrainOpts() {
+  const mode = document.getElementById('mode').value;
+  document.getElementById('brainOpts').style.display = (mode === 'brain') ? 'block' : 'none';
+}
+
+async function rateFilm(slug, stars) {
+  await api('/api/projects/' + slug + '/rate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rating: stars })
+  });
+  await openProject(slug);
+}
+
 async function createFilm() {
   const mode = document.getElementById('mode').value;
   const slug = document.getElementById('slug').value.trim();
   const content = document.getElementById('content').value.trim();
   const mock = document.getElementById('mockMode').checked;
-  if (!content) { alert('Please enter a script or story idea.'); return; }
+  const genre = document.getElementById('genre').value;
+  const setting = document.getElementById('setting').value;
+  const parts = parseInt(document.getElementById('parts').value || '1', 10);
+  if (mode !== 'brain' && !content) { alert('Please enter a script or story idea.'); return; }
   const btn = document.getElementById('createBtn');
   btn.disabled = true;
   try {
     const res = await api('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: mode, slug: slug, content: content, mock: mock })
+      body: JSON.stringify({ mode: mode, slug: slug, content: content, mock: mock, genre: genre, setting: setting, parts: parts })
     });
     activeSlug = res.slug;
-    await loadProjects();
+    await toggleBrainOpts();
+loadProjects();
     await openProject(activeSlug);
   } catch (e) {
     alert(e.message);
@@ -209,6 +253,12 @@ async function openProject(slug) {
       '<div class="row" style="margin-top:12px">' +
         '<a href="' + vidUrl + '" download="' + slug + '_final.mp4"><button>Download MP4</button></a>' +
         '<a href="/files/' + slug + '/report.json" target="_blank"><button class="secondary">View Report JSON</button></a>' +
+      '</div>' +
+      '<div class="row" style="margin-top:10px"><span class="muted">Rate film (trains brain):</span>' +
+      [1,2,3,4,5].map(function(n){
+        const active = (p.rating === n);
+        return '<button class="' + (active ? '' : 'secondary') + '" style="padding:4px 9px" onclick="rateFilm(\'' + slug + '\',' + n + ')">' + n + '★</button>';
+      }).join('') +
       '</div></div>';
   }
 

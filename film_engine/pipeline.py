@@ -15,7 +15,9 @@ from .parser import parse_script_file, parse_script_markdown, slugify
 from .qc import run_qc_with_retakes
 from .shooter import shoot_all_shots
 from .voices import assign_voices
-from .writer import write_script_from_idea
+from .brain import rate_brain_history
+from .local_rtx import LocalRTXClient
+from .writer import write_script_from_idea, write_script_with_brain
 from .xai_client import MockXAIClient, XAIClient
 
 
@@ -66,18 +68,31 @@ class FilmProject:
 
     def make_client(
         self,
-        mock: bool = False,
+        mock: Optional[bool] = None,
         mock_clips_dir: Optional[str | Path] = None,
         mock_refs_dir: Optional[str | Path] = None,
-    ) -> XAIClient:
+        provider: Optional[str] = None,
+    ):
         tracker = self.get_cost_tracker()
-        if mock:
+        if mock is True:
+            eff_provider = "mock"
+        elif provider:
+            eff_provider = provider.strip().lower()
+        elif mock is False:
+            cfg_prov = str(self.cfg.get("generation", {}).get("provider", "xai")).lower()
+            eff_provider = "xai" if cfg_prov == "mock" else cfg_prov
+        else:
+            eff_provider = str(self.cfg.get("generation", {}).get("provider", "mock")).lower()
+
+        if eff_provider == "mock":
             return MockXAIClient(
                 self.cfg,
                 cost_tracker=tracker,
                 mock_clips_dir=mock_clips_dir,
                 mock_refs_dir=mock_refs_dir,
             )
+        if eff_provider == "local_rtx":
+            return LocalRTXClient(self.cfg, cost_tracker=tracker)
         return XAIClient(self.cfg, cost_tracker=tracker)
 
     def load_script(self) -> Script:
@@ -104,6 +119,41 @@ class FilmProject:
             self.state["shots"].setdefault(s.id, {"status": "pending", "title": s.title})
         self.save_script(script)
         return script
+
+    def write_from_brain(
+        self,
+        genre: Optional[str] = None,
+        setting: Optional[str] = None,
+        parts: int = 1,
+        seed: Optional[int] = None,
+        idea_hint: str = "",
+        series: Optional[str] = None,
+    ) -> Script:
+        res = write_script_with_brain(
+            genre=genre,
+            setting=setting,
+            parts=parts,
+            seed=seed,
+            idea_hint=idea_hint,
+            series=series,
+            project_slug=self.dir.name,
+            out_dir=self.dir,
+        )
+        self.state["brain_meta"] = {
+            "genre": res["genre"],
+            "formula_id": res["formula_id"],
+            "setting": res["setting"],
+            "parts": res["parts"],
+            "seed": res["seed"],
+        }
+        return self.ingest_script_markdown(res["scripts"][0])
+
+    def rate_project(self, rating: int) -> int:
+        r = max(1, min(5, int(rating)))
+        self.state["rating"] = r
+        self.save()
+        rate_brain_history(self.dir.name, r)
+        return r
 
     def write_from_idea(
         self,

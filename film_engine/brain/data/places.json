@@ -1,0 +1,106 @@
+{
+  "Lagos": [
+    {
+      "name": "Company gate",
+      "description": "the iron gate of a sleek glass office tower in Victoria Island, Lagos, a small white security booth, morning sun, palm trees, black SUVs"
+    },
+    {
+      "name": "Office lobby",
+      "description": "a shiny modern Lagos office lobby, white marble floor, glass reception desk, warm daylight streaming through tall windows"
+    },
+    {
+      "name": "Manager's office",
+      "description": "a glass-walled executive office with a big dark wooden desk, leather chair, and a bright view of the Lagos lagoon"
+    },
+    {
+      "name": "Security booth at night",
+      "description": "inside a small white security booth at night, one cool fluorescent light, a plastic chair, a small desk, dark quiet compound outside"
+    },
+    {
+      "name": "Boardroom",
+      "description": "a grand corporate boardroom in Lekki with a long polished conference table, glass walls, warm overhead lighting"
+    },
+    {
+      "name": "Compound courtyard",
+      "description": "a sunlit residential compound in Ikeja with interlocking paving stones, cream painted walls, parked cars, and tropical flowers"
+    }
+  ],
+  "Abuja": [
+    {
+      "name": "Estate gate",
+      "description": "an imposing wrought-iron gate of a luxury Maitama estate in Abuja, wide paved drive, trimmed hedges, bright golden morning light"
+    },
+    {
+      "name": "Executive lobby",
+      "description": "an airy marble corporate lobby in Abuja's Central Business District, tall columns, gold reception sign, warm sunlight"
+    },
+    {
+      "name": "Director's suite",
+      "description": "a spacious Abuja penthouse office with mahogany shelving, plush leather armchair, and wide glass windows overlooking hills"
+    },
+    {
+      "name": "Quiet veranda at night",
+      "description": "a serene tiled veranda at night under warm wall sconces, wicker chairs, soft crickets and distant city glow"
+    },
+    {
+      "name": "Banquet hall",
+      "description": "a glittering Abuja hotel banquet hall with chandeliers, white linen tables, and warm gold drapery"
+    },
+    {
+      "name": "Family parlour",
+      "description": "a spacious upscale Abuja sitting room with cream sofas, framed family portraits, and tall curtains"
+    }
+  ],
+  "Village": [
+    {
+      "name": "Family compound",
+      "description": "a wide red-earth village compound in eastern Nigeria, mango trees casting shade, a neat bungalow with a painted veranda, warm morning light"
+    },
+    {
+      "name": "Chief's parlour",
+      "description": "a traditional elder's sitting room with carved wooden chairs, patterned curtains, framed old photos, soft afternoon light through louvered windows"
+    },
+    {
+      "name": "Village road",
+      "description": "a quiet red-laterite road lined with palm trees and lush green bush, bright tropical sunlight, dust rising softly"
+    },
+    {
+      "name": "Veranda at dusk",
+      "description": "a humble concrete veranda at twilight lit by a single warm bulb, wooden bench, peaceful night shadows"
+    },
+    {
+      "name": "Market square",
+      "description": "a lively village square edge with colourful umbrellas, wooden benches, warm late-morning sun"
+    },
+    {
+      "name": "Workshop shed",
+      "description": "a tidy small roadside shed with a wooden workbench, neatly hung tools, warm sunlight filtering through"
+    }
+  ],
+  "London": [
+    {
+      "name": "Office entrance",
+      "description": "a modern glass office entrance in Canary Wharf, London, cool overcast daylight, wet stone pavement, sleek black cars"
+    },
+    {
+      "name": "Hotel lobby",
+      "description": "an upscale London hotel lobby with dark wood panelling, brass lamps, marble reception counter, warm interior glow"
+    },
+    {
+      "name": "Corner office",
+      "description": "a minimalist glass-walled London office overlooking the Thames skyline, dark desk, crisp modern lighting"
+    },
+    {
+      "name": "Flat kitchen at night",
+      "description": "a cosy modern London flat kitchen at night, warm under-cabinet lights, a mug on the counter, city lights outside the window"
+    },
+    {
+      "name": "Conference room",
+      "description": "a sleek London boardroom with charcoal chairs, glass walls, and cool daylight"
+    },
+    {
+      "name": "High street cafe",
+      "description": "a warm neighbourhood London cafe with brick walls, wooden tables, soft window light"
+    }
+  ]
+}

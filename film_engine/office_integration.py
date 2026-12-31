@@ -106,20 +106,31 @@ class FilmEngineController:
     def create_project(
         self,
         mode: str,
-        content: str,
+        content: str = "",
         slug: str = "",
         series: str = "The Untold Lives",
         part_number: int = 1,
         mock: Optional[bool] = None,
+        genre: str = "",
+        parts: int = 1,
+        setting: str = "",
     ) -> Dict[str, Any]:
         use_mock = self.default_mock if mock is None else bool(mock)
-        base_slug = slugify(slug or content[:32] or "film")
+        base_slug = slugify(slug or genre or content[:32] or "film")
         p = self._project_path(base_slug)
         proj = FilmProject(p, cfg=self.cfg)
 
         def _task() -> None:
-            client = proj.make_client(mock=use_mock)
-            if mode == "idea":
+            client = proj.make_client(mock=True if use_mock else None)
+            if mode == "brain":
+                proj.write_from_brain(
+                    genre=genre or None,
+                    setting=setting or None,
+                    parts=int(parts or 1),
+                    idea_hint=content,
+                    series=series or None,
+                )
+            elif mode == "idea":
                 proj.write_from_idea(content, client, series=series, part_number=part_number)
             else:
                 proj.ingest_script_markdown(content)
@@ -139,6 +150,14 @@ class FilmEngineController:
 
         return self._start_bg(p.name, f"regen_ref:{name}", _task)
 
+    def rate_project(self, slug: str, rating: int) -> Dict[str, Any]:
+        p = self._project_path(slug)
+        if not (p / "project.json").exists():
+            raise FileNotFoundError(f"Project '{slug}' not found")
+        proj = FilmProject(p, cfg=self.cfg)
+        r = proj.rate_project(rating)
+        return {"slug": p.name, "rating": r}
+
     def approve_and_produce(self, slug: str, mock: Optional[bool] = None) -> Dict[str, Any]:
         use_mock = self.default_mock if mock is None else bool(mock)
         p = self._project_path(slug)
@@ -146,7 +165,7 @@ class FilmEngineController:
         proj.step_approve_cast()
 
         def _task() -> None:
-            client = proj.make_client(mock=use_mock)
+            client = proj.make_client(mock=True if use_mock else None)
             proj.step_shoot(client)
             qc = proj.step_qc(client=client, allow_retakes=True)
             proj.step_cut(qc_summary=qc)
@@ -224,12 +243,19 @@ def make_http_handler(controller: FilmEngineController):
                         series=body.get("series", "The Untold Lives"),
                         part_number=int(body.get("part_number", 1)),
                         mock=body.get("mock"),
+                        genre=body.get("genre", ""),
+                        parts=int(body.get("parts", 1) or 1),
+                        setting=body.get("setting", ""),
                     )
                     self._send_json(res, status=202)
                 elif path.startswith("/api/projects/") and path.endswith("/approve"):
                     slug = path.split("/")[3]
                     res = controller.approve_and_produce(slug, mock=body.get("mock"))
                     self._send_json(res, status=202)
+                elif path.startswith("/api/projects/") and path.endswith("/rate"):
+                    slug = path.split("/")[3]
+                    res = controller.rate_project(slug, rating=int(body.get("rating", 5)))
+                    self._send_json(res, status=200)
                 elif path.startswith("/api/projects/") and path.endswith("/regen"):
                     slug = path.split("/")[3]
                     res = controller.regenerate_ref(
@@ -248,17 +274,3 @@ def make_http_handler(controller: FilmEngineController):
 
 
 def run_server(
-    host: str = "127.0.0.1",
-    port: int = 8766,
-    projects_dir: str | Path = "projects",
-    cfg: Optional[Dict[str, Any]] = None,
-    default_mock: bool = False,
-) -> None:
-    controller = FilmEngineController(projects_dir=projects_dir, cfg=cfg, default_mock=default_mock)
-    server = ThreadingHTTPServer((host, port), make_http_handler(controller))
-    safe_print(f"Grok Film Engine UI running at http://{host}:{port} (mock={default_mock})")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        safe_print("\nShutting down Grok Film Engine server.")
-        server.server_close()

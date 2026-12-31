@@ -1,0 +1,83 @@
+{
+  "insult_hook": [
+    "Are you deaf? Move out of my way before I have you thrown out!",
+    "Look at you. Do you even know whose office you are standing in?",
+    "Get back to your corner! People like you do not speak unless spoken to!",
+    "Who let a nobody like you near the front entrance today?",
+    "Do not waste my morning. Know your place and stay out of my sight!"
+  ],
+  "mockery": [
+    "Baby, look at this face. We need to post this right now!",
+    "Honestly, some people just enjoy humiliating themselves every single day.",
+    "Look at the outfit. You really thought you belonged in this building?",
+    "Please stop talking before you embarrass yourself even more.",
+    "Imagine thinking anyone in this room takes you seriously!"
+  ],
+  "ally_concern": [
+    "My child, why do you let them talk to you like this every day?",
+    "I have watched you stay quiet for weeks. How much more can you take?",
+    "They have no idea who they are disrespecting, do they?",
+    "Be careful around them. Their smiles are never clean."
+  ],
+  "hero_calm_reply": [
+    "Do not worry. Some lessons are learned slowly.",
+    "Let them talk today. Tomorrow has its own voice.",
+    "When you know who you are, noise cannot shake you.",
+    "Patience costs nothing, Mama. Watch what happens next."
+  ],
+  "villain_scheme": [
+    "Relax. Before the inspection next month, {amount} will already be gone.",
+    "Nobody has ever seen the real owner's face. By Friday, this entire deal is ours.",
+    "Keep smiling at the staff. Once the signature dries on {amount}, we walk away clean.",
+    "Why are you panicking? Nobody in this building has the power to stop us."
+  ],
+  "confrontation": [
+    "Hey! What are you doing standing there? Get back to work right now!",
+    "Were you listening at my door? One more step and you are finished here!",
+    "You have a lot of nerve staring at me like that. Leave my sight immediately!"
+  ],
+  "hero_obedient": [
+    "Yes, sir.",
+    "Right away, madam.",
+    "Understood. I will step outside."
+  ],
+  "authority_reveal": [
+    "{hero}, have you seen enough? Come home and end this game.",
+    "My child, I warned you what you would find inside {company}. Are you ready to step forward?",
+    "The board meets tomorrow morning, {hero}. Say the word and we close the net."
+  ],
+  "hero_decision": [
+    "Not yet. Someone in {company} is stealing {amount}. I want to see every face first.",
+    "Give me one more day. Tomorrow morning, everyone will see the truth.",
+    "I have everything I need now. Tomorrow, the tables turn."
+  ],
+  "cliffhanger_villain": [
+    "That is the thief! {hero} stole {amount} straight from my safe!",
+    "Security! Lock the gate and search {hero} right now!",
+    "Pack your things and never step foot inside {company} again!"
+  ],
+  "cliffhanger_ally": [
+    "{hero}... no, they cannot do this to you!",
+    "Wait! You do not know who you are touching!",
+    "{hero}...?"
+  ],
+  "payoff_hero": [
+    "Good morning, everyone. I believe we have some unfinished business to discuss.",
+    "You asked who owns this building. Take a very good look at the chair.",
+    "Security, kindly escort {villain} out of my building before I call the police."
+  ],
+  "payoff_villain": [
+    "Wait... it was you? Please, I did not know!",
+    "No... this cannot be real. Give me one chance to explain!"
+  ],
+  "comedy_setup": [
+    "Honestly, when I was in London last week, the weather was just too posh for this heat.",
+    "Waiter, bring the biggest platter on the menu. Money is never my problem!",
+    "On my CV I clearly wrote I speak five international languages fluently."
+  ],
+  "comedy_punchline": [
+    "Aha! So your London landlord is now living in Mushin? Pick up the phone!",
+    "Network issue again? Good thing the waiter is your own younger brother!",
+    "Boss, please... I only know English and good morning. Spare me!"
+  ]
+}

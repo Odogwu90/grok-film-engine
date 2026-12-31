@@ -1,0 +1,155 @@
+{
+  "male_names": [
+    "Chidi",
+    "Emeka",
+    "Tunde",
+    "Kola",
+    "Ifeanyi",
+    "Seyi",
+    "Babatunde",
+    "Obinna",
+    "Damilola",
+    "Chukwuemeka",
+    "Femi",
+    "Nnamdi",
+    "Segun",
+    "Uche",
+    "Kayode",
+    "Rotimi",
+    "Chinedu",
+    "Wale",
+    "Gbolahan",
+    "Ikenna",
+    "Jide",
+    "Kelechi",
+    "Lekan",
+    "Nonso"
+  ],
+  "female_names": [
+    "Ada",
+    "Tolu",
+    "Amaka",
+    "Zainab",
+    "Funke",
+    "Chidinma",
+    "Bola",
+    "Ngozi",
+    "Kemi",
+    "Ify",
+    "Yemi",
+    "Halima",
+    "Onyinye",
+    "Sade",
+    "Nneka",
+    "Titi",
+    "Amina",
+    "Chisom",
+    "Damilola",
+    "Ebere",
+    "Folake",
+    "Ijeoma",
+    "Lola",
+    "Uju"
+  ],
+  "villain_male_prefixes": [
+    "Mr.",
+    "Chief",
+    "Engr.",
+    "Alhaji",
+    "Dr."
+  ],
+  "villain_female_prefixes": [
+    "Madam",
+    "Mrs.",
+    "Chief Mrs.",
+    "Lady"
+  ],
+  "elder_male_prefixes": [
+    "Chief",
+    "Baba",
+    "Papa",
+    "Elder"
+  ],
+  "elder_female_prefixes": [
+    "Mama",
+    "Iya",
+    "Aunty"
+  ],
+  "hero_looks": {
+    "male": [
+      "a 28-year-old Nigerian man, tall and slim, dark skin, low-cut hair, clean-shaven, calm intelligent eyes, a small mole under his right eye",
+      "a 30-year-old Nigerian man, athletic build, warm dark skin, neat short fade, light trimmed beard, steady composed gaze",
+      "a 26-year-old Nigerian man, lean build, deep brown skin, crisp low cut, expressive thoughtful eyes, small dimple when he smiles",
+      "a 32-year-old Nigerian man, broad shoulders, rich dark skin, neatly lined beard, quiet confident posture"
+    ],
+    "female": [
+      "a 26-year-old Nigerian woman, dark glowing skin, neat cornrow braids, warm calm eyes, small gold stud earrings, graceful posture",
+      "a 28-year-old Nigerian woman, slim build, rich brown skin, shoulder-length braided hair, sharp observant eyes, gentle composure",
+      "a 25-year-old Nigerian woman, medium build, radiant dark skin, natural low-cut hair, poised quiet expression",
+      "a 30-year-old Nigerian woman, tall and elegant, deep brown skin, tidy low bun, calm intelligent gaze"
+    ]
+  },
+  "hero_costumes": {
+    "Gateman": "Wears a faded grey security uniform with a black cap and black boots.",
+    "Cleaner": "Wears a neat sky-blue cleaner's tunic with dark trousers and simple flat shoes.",
+    "Driver": "Wears a plain pressed white short-sleeve shirt, dark trousers, and a simple leather wristwatch.",
+    "Bride": "Wears a modest coral-patterned Ankara wrapper and blouse with a simple headtie.",
+    "Junior Analyst": "Wears a slightly worn pale blue button-down shirt, dark slacks, and a plain black tie.",
+    "Tailor": "Wears a neat indigo patterned cotton dress with a measuring tape folded in her pocket.",
+    "Accountant": "Wears a clean charcoal jacket over a white shirt with thin-rimmed glasses.",
+    "Founder": "Wears a crisp emerald-green tailored blazer over a white top.",
+    "Housemaid": "Wears a neat dark-green house uniform with a small white apron and tied headscarf.",
+    "Manager": "Wears a tailored burgundy blouse with dark trousers and a silver watch.",
+    "Mechanic": "Wears a clean navy work overall over a grey t-shirt.",
+    "Trader": "Wears a traditional blue patterned wrapper with a matching headscarf.",
+    "Nurse": "Wears a crisp white medical tunic with a hospital lanyard.",
+    "Cook": "Wears a clean dark chef's apron over a neat black t-shirt.",
+    "Developer": "Wears a plain olive polo shirt, dark jeans, and simple glasses.",
+    "Scholar": "Wears a neatly ironed white shirt, dark trousers, and well-worn black leather shoes.",
+    "Visitor": "Wears a casual mustard collared shirt and dark chinos.",
+    "Nephew": "Wears a clean navy casual shirt and dark trousers.",
+    "Applicant": "Wears a crisp grey blazer over a light blue shirt."
+  },
+  "villain_looks": {
+    "male": [
+      "a 45-year-old Nigerian man, heavy build, bald head, thick moustache, gold wristwatch, navy suit with a red tie, loud and arrogant",
+      "a 42-year-old Nigerian man, stocky build, sharp goatee, flashy silver chain, pinstripe charcoal suit, sneering expression",
+      "a 48-year-old Nigerian man, broad build, greying temples, designer spectacles, burgundy jacket over black shirt, impatient and proud"
+    ],
+    "female": [
+      "a 38-year-old Nigerian woman, tall, long sleek black wig, bold red lipstick, fitted crimson dress, large gold hoop earrings, haughty stare",
+      "a 44-year-old Nigerian woman, regal build, elaborate gold gele, shimmering royal-blue lace blouse, heavy gold necklace, condescending smirk",
+      "a 34-year-old Nigerian woman, slim, long straight wig, bright manicured nails, designer emerald dress, sharp dismissive eyes"
+    ]
+  },
+  "sidekick_looks": {
+    "female": [
+      "a 26-year-old Nigerian woman, slim, long straight black wig, fitted red dress, gold hoop earrings, always holding her smartphone",
+      "a 27-year-old Nigerian woman, stylish bob wig, mustard fitted jumpsuit, gold bracelet, quick mocking laugh",
+      "a 29-year-old Nigerian woman, braided ponytail, bright pink blazer over white top, glossy lips, eager to gossip"
+    ],
+    "male": [
+      "a 31-year-old Nigerian man, slim build, shiny light-grey suit, dark sunglasses pushed up, overly loud laugh",
+      "a 29-year-old Nigerian man, neat fade, patterned shirt with top button open, flashy watch, constantly nodding to the boss"
+    ]
+  },
+  "ally_looks": {
+    "female": [
+      "a 55-year-old Nigerian woman, small and kind, grey headscarf, blue uniform, gentle tired eyes, warm motherly voice",
+      "a 52-year-old Nigerian woman, warm round face, neat Ankara top and headscarf, compassionate steady gaze"
+    ],
+    "male": [
+      "a 58-year-old Nigerian man, slim, greying short beard, simple brown kaftan, wise calm eyes",
+      "a 62-year-old Nigerian man, white hair, short grey beard, cream agbada, gold-rimmed glasses, dignified warm presence"
+    ]
+  },
+  "authority_looks": {
+    "male": [
+      "a 65-year-old Nigerian man, white hair, short grey beard, cream agbada, gold-rimmed glasses, unmistakable quiet authority",
+      "a 60-year-old Nigerian man, silver-streaked hair, tailored dark three-piece suit, calm commanding voice"
+    ],
+    "female": [
+      "a 62-year-old Nigerian woman, dignified bearing, neat silver-streaked hair, rich burgundy lace outfit with pearl earrings, sharp fair eyes"
+    ]
+  }
+}

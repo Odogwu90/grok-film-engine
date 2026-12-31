@@ -1,0 +1,335 @@
+{
+  "genres": {
+    "hidden_identity": {
+      "label": "Hidden Identity (Rich in Disguise)",
+      "series_default": "The Untold Lives",
+      "tones": [
+        "dramatic irony",
+        "quiet dignity",
+        "karma"
+      ],
+      "formulas": [
+        {
+          "id": "hi_gateman_heir",
+          "title_tpl": "The {role} Owns the {company_type}",
+          "role": "Gateman",
+          "company_type": "Building",
+          "hook_tpl": "They mocked the {role_low}. He owns the entire {company_type_low}.",
+          "logline_tpl": "{hero}, the billionaire founder's only child, works undercover as a {role_low} at {company} to catch who is draining the accounts. {villain} humiliates {hero_obj} every morning, never knowing who signs the cheques.",
+          "humiliation": "orders {hero} to carry heavy bags in the sun and calls {hero_obj} a nobody in front of staff",
+          "scheme": "boasts on the phone about moving {amount} before the unseen heir arrives for inspection",
+          "reveal": "takes off the work cap at night and answers a video call from the Chairman calling {hero} by name",
+          "cliffhanger": "accuses {hero} of stealing {amount} and calls security to drag {hero_obj} out",
+          "payoff": "walks into the boardroom in a tailored suit and fires {villain} in front of everyone"
+        },
+        {
+          "id": "hi_cleaner_ceo",
+          "title_tpl": "The Office Cleaner Who Bought {company}",
+          "role": "Cleaner",
+          "company_type": "Company",
+          "hook_tpl": "She mopped their floor every morning. She bought the whole company.",
+          "logline_tpl": "{hero} returns from abroad and poses as a quiet cleaner at {company} to test how management treats ordinary workers. {villain} treats {hero_obj} like dirt while plotting a takeover.",
+          "humiliation": "deliberately drops a folder at {hero}'s feet and laughs while telling {hero_obj} to kneel",
+          "scheme": "whispers to {sidekick} about inflating contracts by {amount} before the new owner arrives",
+          "reveal": "signs the final acquisition papers in the quiet corridor after hours on a private call",
+          "cliffhanger": "tears up {hero}'s staff pass and bans {hero_obj} from the gate on the morning of the board meeting",
+          "payoff": "steps out of a black sedan at the main entrance as every director bows and {villain} freezes"
+        },
+        {
+          "id": "hi_driver_tycoon",
+          "title_tpl": "My Driver Is the Chairman",
+          "role": "Driver",
+          "company_type": "Hotel",
+          "hook_tpl": "He insulted his driver at the gate. That driver owns the hotel.",
+          "logline_tpl": "To test his future in-laws and staff, {hero} drives an old saloon car as a humble chauffeur in {setting}. {villain} mocks {hero_obj} publicly until the night of the gala.",
+          "humiliation": "refuses to let {hero} sit at the lobby table and tells {hero_obj} to wait outside by the gate",
+          "scheme": "brags to {sidekick} that they will milk the hotel's investor for {amount} without anyone noticing",
+          "reveal": "receives a quiet bow from the hotel manager in the empty hallway and puts a finger to his lips",
+          "cliffhanger": "frames {hero} for a missing gold envelope right as the gala guests arrive",
+          "payoff": "steps onto the stage when the host announces the owner, leaving {villain} speechless"
+        },
+        {
+          "id": "hi_village_bride",
+          "title_tpl": "The Village Girl Whose Father Owns the Bank",
+          "role": "Bride",
+          "company_type": "Bank",
+          "hook_tpl": "They called her a poor village girl. Her father owns their bank.",
+          "logline_tpl": "{hero} marries into a proud city family wearing simple cloth to see who truly loves her. {villain} humiliates her before the guests, unaware her family holds the mortgage on their house.",
+          "humiliation": "points at {hero}'s simple wrapper and laughs loudly so the whole sitting room hears",
+          "scheme": "tells {sidekick} they will push {hero} out after using the family name to secure a {amount} loan",
+          "reveal": "steps onto the balcony and tells her father on the phone to hold the bank approval until tomorrow",
+          "cliffhanger": "packs {hero}'s small bag and drops it outside the compound gate before nightfall",
+          "payoff": "returns the next morning beside the bank director who calls in {villain}'s entire loan"
+        }
+      ]
+    },
+    "revenge": {
+      "label": "Revenge & Karma",
+      "series_default": "The Untold Lives",
+      "tones": [
+        "sharp tension",
+        "cold patience",
+        "karma"
+      ],
+      "formulas": [
+        {
+          "id": "rev_stolen_contract",
+          "title_tpl": "He Stole My Contract — Now He Works for Me",
+          "role": "Junior Analyst",
+          "company_type": "Firm",
+          "hook_tpl": "He stole my work and got me fired. Two years later, I bought his office.",
+          "logline_tpl": "After {villain} takes credit for {hero}'s proposal and gets {hero_obj} dismissed in disgrace, {hero} builds a rival firm quietly and returns as the new majority shareholder.",
+          "humiliation": "throws {hero}'s printed proposal onto the desk and tells {hero_obj} to clear out before noon",
+          "scheme": "toasts with {sidekick} over the {amount} bonus stolen from {hero}'s hard work",
+          "reveal": "watches {villain} from across the street while holding the signed buyout folder",
+          "cliffhanger": "laughs in {hero}'s face at the reception desk and orders security to escort {hero_obj} out",
+          "payoff": "sits in the chairman's chair when {villain} walks in for the emergency review"
+        },
+        {
+          "id": "rev_ungrateful_partner",
+          "title_tpl": "She Paid His Fees — He Forgot Her Name",
+          "role": "Tailor",
+          "company_type": "House",
+          "hook_tpl": "She sold her shop to pay his fees. He told everyone she was his maid.",
+          "logline_tpl": "{hero} sacrificed everything for five years so {villain} could finish his degree and land a top job in {setting}. The day his wealthy friends visit, he denies knowing her.",
+          "humiliation": "introduces {hero} to {sidekick} as the woman who helps clean the kitchen",
+          "scheme": "tells {sidekick} he will move into the new duplex and leave {hero} behind with nothing",
+          "reveal": "quietly pulls out the original land receipt and house deed still registered in {hero}'s name",
+          "cliffhanger": "hands {hero} a tiny envelope and tells {hero_obj} to leave before the engagement party",
+          "payoff": "walks into the party with the estate lawyer and asks {villain} to hand over the house keys"
+        },
+        {
+          "id": "rev_wrongly_accused",
+          "title_tpl": "Three Years for a Crime I Did Not Commit",
+          "role": "Accountant",
+          "company_type": "Company",
+          "hook_tpl": "They framed him for {amount}. Today he came back with the real ledger.",
+          "logline_tpl": "{hero} lost everything when {villain} forged his signature on a missing {amount} transfer. Now {hero} returns to {company} with the one witness {villain} forgot.",
+          "humiliation": "smirks at {hero} in the lobby and asks if {hero} came back to beg for transport fare",
+          "scheme": "warns {sidekick} to shred the old vouchers before the external auditor arrives",
+          "reveal": "meets {ally} quietly outside the gate and receives the original stamped bank slip",
+          "cliffhanger": "calls the police to arrest {hero} for trespassing before {hero} can reach the boardroom",
+          "payoff": "hands the stamped bank slip to the Chairman as the officers turn their eyes on {villain}"
+        }
+      ]
+    },
+    "betrayal": {
+      "label": "Betrayal & Secret",
+      "series_default": "The Untold Lives",
+      "tones": [
+        "suspense",
+        "heartbreak",
+        "dramatic irony"
+      ],
+      "formulas": [
+        {
+          "id": "bet_best_friend",
+          "title_tpl": "My Best Friend Wanted My Seat",
+          "role": "Founder",
+          "company_type": "Company",
+          "hook_tpl": "She called her sister every morning. Behind closed doors she plotted her fall.",
+          "logline_tpl": "{hero} trusts {villain} with the keys to {company} while recovering from illness. One forgotten voice note exposes a cold plot with {sidekick} to take everything.",
+          "humiliation": "pretends to care in front of staff while subtly telling clients {hero} can no longer lead",
+          "scheme": "laughs with {sidekick} about signing the transfer of {amount} before Friday",
+          "reveal": "listens calmly outside the glass door while recording every word on a phone",
+          "cliffhanger": "announces an emergency vote to remove {hero} while {villain} smiles across the table",
+          "payoff": "plays the clear recording over the boardroom speaker and watches {villain}'s smile vanish"
+        },
+        {
+          "id": "bet_deaf_housemaid",
+          "title_tpl": "They Thought She Could Not Hear",
+          "role": "Housemaid",
+          "company_type": "Estate",
+          "hook_tpl": "They talked freely in front of her. She heard every single word.",
+          "logline_tpl": "Hired to care for an elderly chief in {setting}, {hero} keeps completely quiet as {villain} and {sidekick} openly plot to forge the will and empty the estate.",
+          "humiliation": "snaps fingers in {hero}'s face and laughs that a quiet maid understands nothing",
+          "scheme": "discusses swapping the chief's medicine and taking {amount} from the trust account",
+          "reveal": "speaks clearly into a voice recorder in her room and calls the family lawyer",
+          "cliffhanger": "catches {hero} holding the phone near the parlour door and demands to see the screen",
+          "payoff": "stands beside the healthy chief and the lawyer as {villain}'s whole plot is read aloud"
+        },
+        {
+          "id": "bet_hidden_phone",
+          "title_tpl": "The Second Phone in the Drawer",
+          "role": "Manager",
+          "company_type": "Office",
+          "hook_tpl": "He swore he had nothing to hide. Then the second phone rang.",
+          "logline_tpl": "{hero} suspects money is leaking out of the family business in {setting}. When {villain} leaves the office for five minutes, a hidden phone lights up with {sidekick}'s message.",
+          "humiliation": "accuses {hero} of paranoia in front of the whole office and slams the folder shut",
+          "scheme": "sends a message to {sidekick} confirming the {amount} wire will clear tonight",
+          "reveal": "photographs the message quietly and calls {ally} to freeze the company account",
+          "cliffhanger": "returns early and locks the office door with {hero} still standing beside the desk",
+          "payoff": "shows the bank freeze notice on the big screen as {villain}'s transfer bounces"
+        }
+      ]
+    },
+    "family_secret": {
+      "label": "Family Secret",
+      "series_default": "The Untold Lives",
+      "tones": [
+        "emotional",
+        "family tension",
+        "revelation"
+      ],
+      "formulas": [
+        {
+          "id": "fam_rejected_son",
+          "title_tpl": "The Son They Refused to Name",
+          "role": "Mechanic",
+          "company_type": "Estate",
+          "hook_tpl": "They locked him out of the family house. The will had only one name.",
+          "logline_tpl": "When the family patriarch passes in {setting}, {villain} refuses to let {hero} inside the compound. Nobody knows the old man visited {hero}'s humble workshop every Sunday.",
+          "humiliation": "shuts the iron gate in {hero}'s face and tells neighbours {hero} is a stranger",
+          "scheme": "boasts to {sidekick} about selling the family land for {amount} the moment the will is read",
+          "reveal": "opens an old envelope from his father containing the family ring and a sealed letter",
+          "cliffhanger": "tears the invitation from {hero}'s hand right as the family lawyer steps out of the car",
+          "payoff": "watches the lawyer bow to {hero} and announce {hero} as sole executor of the estate"
+        },
+        {
+          "id": "fam_foster_mother",
+          "title_tpl": "She Raised Him From Nothing",
+          "role": "Trader",
+          "company_type": "Hall",
+          "hook_tpl": "His rich relatives laughed at her faded wrapper. Then he knelt before her.",
+          "logline_tpl": "At a grand homecoming dinner in {setting}, {villain} tries to hide {ally}, the humble woman who raised {hero}, at the back gate so wealthy guests will not see her.",
+          "humiliation": "tells {ally} the front seats are only for important people and points toward the kitchen",
+          "scheme": "whispers to {sidekick} that they will take all credit for {hero}'s success tonight",
+          "reveal": "spots {ally} sitting alone by the back gate and walks straight past the VIP table",
+          "cliffhanger": "tries to block {hero} from bringing {ally} into the main hall before the cameras",
+          "payoff": "places his medal in {ally}'s hands on stage and tells the entire hall she built his life"
+        },
+        {
+          "id": "fam_secret_heir",
+          "title_tpl": "The DNA Envelope Nobody Opened",
+          "role": "Nurse",
+          "company_type": "Hospital",
+          "hook_tpl": "For twenty years they called her an outsider. One envelope changed everything.",
+          "logline_tpl": "{hero} works quietly at a clinic in {setting} while {villain} enjoys the wealth of a powerful family. A sudden hospital visit brings a twenty-year secret into the open.",
+          "humiliation": "speaks down to {hero} at the reception counter and threatens to have {hero_obj} sacked",
+          "scheme": "tells {sidekick} to burn the old hospital record before the matriarch wakes up",
+          "reveal": "notices the matching birthmark and reads the sealed clinic file with {ally}",
+          "cliffhanger": "snatches the envelope from {hero}'s hand just as the matriarch opens her eyes",
+          "payoff": "hears the matriarch call {hero} by her childhood name in front of the stunned family"
+        }
+      ]
+    },
+    "comeback": {
+      "label": "Underdog Comeback",
+      "series_default": "The Untold Lives",
+      "tones": [
+        "inspiring",
+        "grit",
+        "triumph"
+      ],
+      "formulas": [
+        {
+          "id": "com_rejected_chef",
+          "title_tpl": "They Laughed at His Small Stall",
+          "role": "Cook",
+          "company_type": "Restaurant",
+          "hook_tpl": "They chased his food cart off the street. One year later they begged for a table.",
+          "logline_tpl": "{villain} mocks {hero}'s tiny roadside kitchen in {setting} and pressures the landlord to evict {hero_obj}. With {ally}'s encouragement, {hero} turns one viral dish into a flagship restaurant.",
+          "humiliation": "laughs at {hero}'s simple menu and tells passers-by nobody serious eats there",
+          "scheme": "brags to {sidekick} that paying {amount} to the landlord will wipe {hero} off the street",
+          "reveal": "receives an unexpected visit from a famous food critic who praises the meal on camera",
+          "cliffhanger": "arrives with an eviction notice on the very morning the big investor is coming to taste",
+          "payoff": "welcomes the investor to the packed new dining room while {villain} waits in line outside"
+        },
+        {
+          "id": "com_fired_coder",
+          "title_tpl": "He Said My App Would Never Work",
+          "role": "Developer",
+          "company_type": "Tech Hub",
+          "hook_tpl": "His boss laughed at his idea and fired him. Six months later he bought the building.",
+          "logline_tpl": "After {villain} ridicules {hero}'s software demo in {setting} and cancels {hero}'s contract, {hero} builds the product from a tiny room until the biggest bank signs on.",
+          "humiliation": "closes {hero}'s laptop mid-pitch and tells the room {hero} is wasting everyone's time",
+          "scheme": "tells {sidekick} they will copy {hero}'s rough idea and charge clients {amount}",
+          "reveal": "gets the midnight alert that ten thousand businesses just subscribed",
+          "cliffhanger": "serves {hero} a fake legal warning right before the national launch keynote",
+          "payoff": "shows the timestamped original code on the main screen as the bank signs with {hero}"
+        },
+        {
+          "id": "com_dropped_student",
+          "title_tpl": "They Said He Would Never Graduate",
+          "role": "Scholar",
+          "company_type": "Clinic",
+          "hook_tpl": "They mocked his worn shoes at the gate. Today they call him Doctor.",
+          "logline_tpl": "Working night shifts in {setting} to fund his studies, {hero} endures daily mockery from {villain}. One emergency shift proves who truly knows the craft.",
+          "humiliation": "points at {hero}'s old shoes in the corridor and asks if {hero} is lost",
+          "scheme": "tells {sidekick} to keep {hero} off the shortlist so their own favourite takes the grant",
+          "reveal": "stays calm under pressure and solves the critical case while {villain} freezes",
+          "cliffhanger": "tries to claim credit for {hero}'s work in front of the visiting chief director",
+          "payoff": "receives the fellowship letter directly from the chief director as {villain} looks down"
+        }
+      ]
+    },
+    "comedy_skit": {
+      "label": "Nigerian Comedy Skit",
+      "series_default": "Lagos Laughs",
+      "tones": [
+        "lighthearted",
+        "sharp banter",
+        "comic twist"
+      ],
+      "formulas": [
+        {
+          "id": "skit_fake_abroad",
+          "title_tpl": "Brother Just Returned From 'London'",
+          "role": "Visitor",
+          "company_type": "Compound",
+          "hook_tpl": "He came back speaking fake British accent. Then his landlord walked in.",
+          "logline_tpl": "{villain} shows up at a {setting} hangout pretending he just landed from London with a fake accent to impress {sidekick}, until {hero} exposes him with one phone call.",
+          "humiliation": "pretends he cannot remember the local name for jollof rice and laughs at {hero}",
+          "scheme": "whispers to {sidekick} that he will borrow {amount} and disappear before Monday",
+          "reveal": "casually dials the compound landlord on speakerphone right beside {villain}",
+          "cliffhanger": "freezes mid-sentence when the landlord shouts {villain}'s real nickname through the phone",
+          "payoff": "drops the fake accent instantly and begs {hero} in pure street Pidgin to end the call"
+        },
+        {
+          "id": "skit_stingy_uncle",
+          "title_tpl": "Uncle Always Forgets His Wallet",
+          "role": "Nephew",
+          "company_type": "Restaurant",
+          "hook_tpl": "He ordered the most expensive platter. Then he remembered his 'network issue'.",
+          "logline_tpl": "Every time the family eats out in {setting}, {villain} orders the biggest meal and claims his bank app is down. Today {hero} comes prepared with a hilarious trap.",
+          "humiliation": "boasts loudly to the waiter that money is not a problem while eyeing {hero} to pay",
+          "scheme": "winks at {sidekick} and practices his fake 'my network is hanging' face before the bill arrives",
+          "reveal": "smiles calmly and signals the waiter to bring the offline POS machine",
+          "cliffhanger": "pats every pocket dramatically and claims he left his card in his other agbada",
+          "payoff": "watches {hero} reveal the waiter is {villain}'s own younger brother who knows his PIN"
+        },
+        {
+          "id": "skit_overconfident_interview",
+          "title_tpl": "When Your CV Lies Bigger Than You",
+          "role": "Applicant",
+          "company_type": "Office",
+          "hook_tpl": "He wrote 'fluent in five languages' on his CV. The boss spoke the first one.",
+          "logline_tpl": "{villain} bluffs his way into a high-paying job interview in {setting} with an outrageous CV. {hero}, the calm interviewer, tests every single claim with a straight face.",
+          "humiliation": "leans back in the chair and tells {hero} he is overqualified for the whole building",
+          "scheme": "mutters to himself that nobody ever checks CV claims after lunch",
+          "reveal": "smiles politely and invites {ally} into the room to test the 'five languages'",
+          "cliffhanger": "starts sweating as {ally} asks one simple question and the room goes dead silent",
+          "payoff": "admits he only knows English and 'good morning' as {hero} bursts out laughing"
+        }
+      ]
+    }
+  },
+  "amounts": [
+    "two million naira",
+    "five million naira",
+    "twelve million naira",
+    "twenty million naira",
+    "fifty thousand pounds",
+    "ten million naira"
+  ],
+  "companies": [
+    "Okafor Holdings",
+    "Adebayo Group",
+    "Zenith Crest Towers",
+    "Vanguard Lagos Limited",
+    "CrownBridge Estates",
+    "Sovereign Meridian",
+    "GoldGate Logistics",
+    "Kestrel Capital"
+  ]
+}

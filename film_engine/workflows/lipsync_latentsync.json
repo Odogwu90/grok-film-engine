@@ -1,0 +1,46 @@
+{
+  "1": {
+    "class_type": "VHS_LoadVideo",
+    "inputs": {
+      "video": "{{VIDEO_FILE}}"
+    }
+  },
+  "2": {
+    "class_type": "VHS_LoadAudio",
+    "inputs": {
+      "audio_file": "{{AUDIO_FILE}}"
+    }
+  },
+  "3": {
+    "class_type": "LatentSyncNode",
+    "inputs": {
+      "images": [
+        "1",
+        0
+      ],
+      "audio": [
+        "2",
+        0
+      ],
+      "seed": "{{SEED}}",
+      "lips_expression": 1.5,
+      "inference_steps": 20
+    }
+  },
+  "4": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ],
+      "audio": [
+        "2",
+        0
+      ],
+      "frame_rate": 24,
+      "format": "video/h264-mp4",
+      "filename_prefix": "gfe_lipsync"
+    }
+  }
+}

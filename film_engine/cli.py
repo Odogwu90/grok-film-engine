@@ -24,6 +24,7 @@ from .pipeline import FilmProject
 def _add_common_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--config", default=None, help="Optional JSON/YAML config override file")
     p.add_argument("--mock", action="store_true", help="Run in offline mock mode (zero API spend)")
+    p.add_argument("--provider", default=None, choices=["mock", "xai", "local_rtx"], help="Override generation provider")
     p.add_argument("--mock-clips", default=None, help="Directory of sample shotXX.mp4 files for mock mode")
     p.add_argument("--mock-refs", default=None, help="Directory of sample ref PNG/JPG files for mock mode")
 
@@ -36,14 +37,22 @@ def cmd_run(args: argparse.Namespace, cfg: dict) -> int:
     source = Path(args.source)
     out_dir = Path(args.out) if args.out else _default_out_dir(source.stem if source.exists() else args.source[:30], cfg)
     proj = FilmProject(out_dir, cfg=cfg)
-    client = proj.make_client(mock=args.mock, mock_clips_dir=args.mock_clips, mock_refs_dir=args.mock_refs)
+    client = proj.make_client(mock=True if args.mock else None, mock_clips_dir=args.mock_clips, mock_refs_dir=args.mock_refs, provider=args.provider)
 
     if source.exists() and source.is_file():
         script = proj.ingest_script_file(source)
         safe_print(f"[run] Parsed script: {script.title} ({len(script.characters)} chars, {len(script.places)} places, {len(script.shots)} shots)")
     else:
-        safe_print(f"[run] Generating script from idea via writer...")
-        script = proj.write_from_idea(args.source, client, series=args.series, part_number=args.part)
+        wprov = str(cfg.get("writer", {}).get("provider", "brain")).lower()
+        if wprov == "brain" and not args.mock:
+            safe_print("[run] Generating script offline via Directing Brain...")
+            script = proj.write_from_brain(idea_hint=args.source, series=args.series)
+        elif wprov == "brain":
+            safe_print("[run] Generating script offline via Directing Brain...")
+            script = proj.write_from_brain(idea_hint=args.source, series=args.series)
+        else:
+            safe_print("[run] Generating script from idea via xAI writer...")
+            script = proj.write_from_idea(args.source, client, series=args.series, part_number=args.part)
         safe_print(f"[run] Wrote script: {script.title} ({len(script.shots)} shots)")
 
     if not proj.state.get("cast_approved"):
@@ -67,11 +76,38 @@ def cmd_run(args: argparse.Namespace, cfg: dict) -> int:
 
 
 def cmd_write(args: argparse.Namespace, cfg: dict) -> int:
+    wprov = "brain" if args.brain else str(cfg.get("writer", {}).get("provider", "brain")).lower()
+    if wprov == "brain":
+        slug_base = args.genre or (args.idea[:28] if args.idea else "brain_story")
+        out_dir = Path(args.out) if args.out else _default_out_dir(slug_base, cfg)
+        proj = FilmProject(out_dir, cfg=cfg)
+        script = proj.write_from_brain(
+            genre=args.genre or None,
+            setting=args.setting or None,
+            parts=args.parts,
+            seed=args.seed,
+            idea_hint=args.idea or "",
+            series=args.series or None,
+        )
+        safe_print(
+            f"[write:brain] Saved {args.parts} part(s) to {out_dir} "
+            f"(Part 1: {script.title}, {len(script.shots)} shots)"
+        )
+        return 0
+    if not args.idea:
+        raise ValueError("Provide a story idea or pass --brain.")
     out_dir = Path(args.out) if args.out else _default_out_dir(args.idea[:30], cfg)
     proj = FilmProject(out_dir, cfg=cfg)
-    client = proj.make_client(mock=args.mock)
-    script = proj.write_from_idea(args.idea, client, series=args.series, part_number=args.part, setting=args.setting)
-    safe_print(f"[write] Saved script to {out_dir / 'script.md'} ({script.title}, {len(script.shots)} shots)")
+    client = proj.make_client(mock=True if args.mock else None, provider=args.provider)
+    script = proj.write_from_idea(args.idea, client, series=args.series, part_number=args.part, setting=args.setting or "Lagos, Nigeria")
+    safe_print(f"[write:xai] Saved script to {out_dir / 'script.md'} ({script.title}, {len(script.shots)} shots)")
+    return 0
+
+
+def cmd_rate(args: argparse.Namespace, cfg: dict) -> int:
+    proj = FilmProject(args.out, cfg=cfg)
+    r = proj.rate_project(args.stars)
+    safe_print(f"[rate] Saved {r}/5 stars for {proj.dir.name} (used by Directing Brain recycler).")
     return 0
 
 
@@ -161,14 +197,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     _add_common_args(p_run)
     p_run.set_defaults(func=cmd_run)
 
-    p_write = sub.add_parser("write", help="Generate a markdown script from a plain story idea")
-    p_write.add_argument("idea", help="Story idea text")
+    p_write = sub.add_parser("write", help="Generate a markdown script via Offline Brain (--brain) or story idea")
+    p_write.add_argument("idea", nargs="?", default="", help="Optional story idea text")
+    p_write.add_argument("--brain", action="store_true", help="Use offline Directing Brain (no AI, no network)")
+    p_write.add_argument("--genre", default="", help="Genre: hidden_identity, revenge, betrayal, family_secret, comeback, comedy_skit")
+    p_write.add_argument("--parts", type=int, default=1, help="Number of parts in series (1-10)")
+    p_write.add_argument("--seed", type=int, default=None, help="Random seed for reproducible scripts")
     p_write.add_argument("--out", default=None, help="Output project directory")
-    p_write.add_argument("--series", default="The Untold Lives")
+    p_write.add_argument("--series", default="")
     p_write.add_argument("--part", type=int, default=1)
-    p_write.add_argument("--setting", default="Lagos, Nigeria")
+    p_write.add_argument("--setting", default="", help="Setting: Lagos, Abuja, Village, London")
     _add_common_args(p_write)
     p_write.set_defaults(func=cmd_write)
+
+    p_rate = sub.add_parser("rate", help="Rate a film 1-5 stars so the Directing Brain learns your favourites")
+    p_rate.add_argument("--out", required=True, help="Project directory")
+    p_rate.add_argument("--stars", type=int, required=True, choices=[1, 2, 3, 4, 5])
+    _add_common_args(p_rate)
+    p_rate.set_defaults(func=cmd_rate)
 
     p_app = sub.add_parser("approve-cast", help="Approve cast and continue shooting, QC, and final cut")
     p_app.add_argument("--out", required=True, help="Project directory")

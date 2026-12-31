@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+from .brain import generate_brain_script, generate_brain_series
 from .xai_client import XAIClient
 
 WRITER_SYSTEM_PROMPT = """You are a senior short-drama film director writing 9:16 vertical episodes (like ReelShort / The Untold Lives).
@@ -88,3 +89,32 @@ def write_script_from_idea(
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(md + "\n", encoding="utf-8")
     return md
+
+
+def write_script_with_brain(
+    genre: Optional[str] = None,
+    setting: Optional[str] = None,
+    parts: int = 1,
+    seed: Optional[int] = None,
+    idea_hint: str = "",
+    series: Optional[str] = None,
+    project_slug: str = "",
+    out_dir: Optional[str | Path] = None,
+) -> dict:
+    """Generate 1..N markdown scripts offline using the pure-Python Directing Brain."""
+    res = generate_brain_series(
+        genre=genre or None,
+        setting=setting or None,
+        parts=parts,
+        seed=seed,
+        idea_hint=idea_hint,
+        series_name=series or None,
+        project_slug=project_slug,
+    )
+    if out_dir:
+        d = Path(out_dir)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "script.md").write_text(res["scripts"][0], encoding="utf-8")
+        for idx, md in enumerate(res["scripts"], start=1):
+            (d / f"part_{idx:02d}.md").write_text(md, encoding="utf-8")
+    return res

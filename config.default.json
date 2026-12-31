@@ -28,7 +28,8 @@
     "video_resolution": "720p",
     "default_shot_duration": 8,
     "max_shot_duration": 15,
-    "image_aspect_ratio": "9:16"
+    "image_aspect_ratio": "9:16",
+    "provider": "mock"
   },
   "qc": {
     "whisper_model": "small.en",
@@ -64,5 +65,19 @@
     "host": "127.0.0.1",
     "port": 8766,
     "projects_dir": "projects"
+  },
+  "writer": {
+    "provider": "brain",
+    "default_genre": "",
+    "default_setting": "Lagos",
+    "default_parts": 1
+  },
+  "local_rtx": {
+    "comfyui_url": "http://127.0.0.1:8188",
+    "vram_tier": "16gb",
+    "poll_interval_seconds": 2,
+    "poll_timeout_seconds": 900,
+    "enable_local_tts": true,
+    "enable_lipsync": true
   }
 }
