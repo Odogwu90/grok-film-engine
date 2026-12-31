@@ -158,6 +158,17 @@ def cmd_cut(args: argparse.Namespace, cfg: dict) -> int:
     return 0
 
 
+def cmd_episode(args: argparse.Namespace, cfg: dict) -> int:
+    from .episode import join_episode
+    swells = None
+    if args.swells:
+        swells = [tuple(float(x) for x in w.split("-")) for w in args.swells.split(",")]
+    report = join_episode([Path(p) for p in args.parts], Path(args.out), cfg, title=args.title or "",
+                          episode_label=args.label, summary=args.summary or "", swells=swells)
+    safe_print(json.dumps(report, indent=2))
+    return 0
+
+
 def cmd_status(args: argparse.Namespace, cfg: dict) -> int:
     proj = FilmProject(args.out, cfg=cfg)
     summary = {
@@ -248,6 +259,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_cut.add_argument("--out", required=True)
     _add_common_args(p_cut)
     p_cut.set_defaults(func=cmd_cut)
+
+    p_ep = sub.add_parser("episode", help="Join finished parts into one episode (Untold Lives law)")
+    p_ep.add_argument("parts", nargs="+", help="Part project folders, in order")
+    p_ep.add_argument("--out", required=True, help="Output folder for the episode")
+    p_ep.add_argument("--title", default="")
+    p_ep.add_argument("--label", default="Episode 1")
+    p_ep.add_argument("--summary", default="", help="Text after 'A story of' in the Facebook caption")
+    p_ep.add_argument("--swells", default="", help="Reveal swell windows, e.g. 72.5-78.5,90-97")
+    _add_common_args(p_ep)
+    p_ep.set_defaults(func=cmd_episode)
 
     p_st = sub.add_parser("status", help="Show project status JSON")
     p_st.add_argument("--out", required=True)

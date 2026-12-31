@@ -77,9 +77,32 @@ Default pricing in `config.default.json` (configurable as xAI pricing changes):
   - With 2–3 auto-retakes: **$13–$18 per episode**
 - **Safety cap**: `budget.max_usd_per_film` defaults to **$25.00** and stops before overspending.
 
-## Adding Background Music
+## Untold Lives Finishing Law (approved 31 Dec 2026, Episode 1 v2)
 
-Drop any royalty-free `.mp3` or `.wav` track into the `music/` folder. The cutter automatically loops it under the story, ducks it to **-18 dB** under speech, fades it out before the end card, and normalises the mix to **-14 LUFS**. If `music/` is empty, the film builds cleanly with dialogue audio only.
+Every film is finished the same way:
+
+- Hook caption in the top box for the first 3 s, burned-in subtitles throughout.
+- Light cinematic grade on the story shots only (not on the Part card or the outro).
+- The signature theme `assets/music/untold_lives_theme.mp3` under the whole film up to the end of the Part card:
+  in silent gaps about 4 dB under the speech level, ducked to about 18 dB under while people speak
+  (sidechain, attack 150 ms, release 400 ms), +5 dB swell in the hook, +4 dB on silent reveal moments,
+  +6 dB over the last 6 s before the Part card, 0.5 s fade in, fade out into the outro.
+- The next-part teaser card, then the Untold Lives outro once at the end with its own sound.
+- -14 LUFS, peaks at or below -1.5 dBTP, 1080x1920, 30 fps.
+- An "A story of……" Facebook caption (`facebook_caption.txt`) and a cover (`cover.jpg`).
+
+Settings live in `music` and `grade` in `config.default.json`. A track dropped into `music/` overrides the theme; `music.enabled: false` turns music off.
+Full recipe: `docs/UNTOLD_LIVES_LAW.md`. Theme sources and rights: `assets/music/README.txt`.
+
+### Join parts into one episode
+
+```bash
+python -m film_engine episode projects/part1 projects/part2 --out projects/episode1 --title "The Rich Gateman" --label "Episode 1" --summary "a gateman mocked at the gate..."
+```
+
+The join uses each part's clean story segments, leaves out the middle Part cards and outros, hard-cuts between parts,
+keeps only the first part's hook, merges the subtitles with offsets, and ends with the last part's teaser card and one outro.
+Parts must have been cut with this engine version (it writes `work/part_timeline.json`).
 
 ## Plugging Into Your PyNexus Global Office (Dell, Port 8765)
 

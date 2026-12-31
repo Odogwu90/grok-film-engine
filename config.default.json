@@ -59,7 +59,8 @@
     "font_name": "",
     "font_file": "",
     "max_trim_from_planned_seconds": 1.5,
-    "outro_path": "branding/untold_lives_outro.mp4"
+    "outro_path": "branding/untold_lives_outro.mp4",
+    "true_peak_db": -1.5
   },
   "server": {
     "host": "127.0.0.1",
@@ -79,5 +80,24 @@
     "poll_timeout_seconds": 900,
     "enable_local_tts": true,
     "enable_lipsync": true
+  },
+  "music": {
+    "enabled": true,
+    "default": "assets/music/untold_lives_theme.mp3",
+    "gap_below_speech_db": 4.0,
+    "duck_threshold": 0.02,
+    "duck_ratio": 4.0,
+    "duck_attack_ms": 150,
+    "duck_release_ms": 400,
+    "hook_swell_db": 5.0,
+    "reveal_swell_db": 4.0,
+    "cliffhanger_swell_db": 6.0,
+    "auto_reveal_swells": true,
+    "fade_in_s": 0.5,
+    "fade_out_s": 1.2
+  },
+  "grade": {
+    "enabled": true,
+    "filter": "eq=contrast=1.06:saturation=1.07:gamma=0.98,colorbalance=rs=0.02:bs=-0.02:rh=0.02:bh=-0.02,vignette=angle=PI/5"
   }
 }

@@ -299,6 +299,142 @@ def make_final_contact_sheet(video_path: Path, out_jpg: Path, duration: float) -
     return out_jpg
 
 
+DEFAULT_GRADE_FILTER = (
+    "eq=contrast=1.06:saturation=1.07:gamma=0.98,"
+    "colorbalance=rs=0.02:bs=-0.02:rh=0.02:bh=-0.02,"
+    "vignette=angle=PI/5"
+)
+
+
+def _frame_count(path: Path) -> int:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True,
+    ).stdout.strip()
+    try:
+        return int(out.split(",")[0])
+    except ValueError:
+        return 0
+
+
+def resolve_music_track(music_cfg: Dict[str, Any], cut_cfg: Dict[str, Any]) -> Optional[Path]:
+    """Signature theme by default; a track dropped in music/ overrides it; music.enabled=false disables."""
+    if not music_cfg.get("enabled", True):
+        return None
+    folder_track = _find_music_track(cut_cfg.get("music_folder", ""))
+    if folder_track:
+        return folder_track
+    default = str(music_cfg.get("default", "") or "").strip()
+    if default:
+        p = Path(default)
+        if not p.is_absolute() and not p.exists():
+            from .config import ENGINE_ROOT
+            p = ENGINE_ROOT / default
+        if p.exists():
+            return p.resolve()
+    return None
+
+
+def finish_joined(
+    joined_mp4: Path,
+    ass_path: Path,
+    work_dir: Path,
+    final_abs: Path,
+    story_end: float,
+    card_end: float,
+    has_outro: bool,
+    music_track: Optional[Path],
+    music_cfg: Dict[str, Any],
+    fps: int = 30,
+    crf: int = 18,
+    preset: str = "medium",
+    abitrate: str = "192k",
+    lufs: float = -14.0,
+    swells: Optional[List[Tuple[float, float]]] = None,
+) -> Dict[str, Any]:
+    """Burn ASS onto joined (story + card [+ outro]), mix the signature theme under story + card only,
+    normalise that part to -14 LUFS / -1.5 dBTP, then keep the outro with its own sound."""
+    from .music_mix import mix_music, normalize_loudness, detect_reveals
+
+    info: Dict[str, Any] = {"story_end": round(story_end, 3), "card_end": round(card_end, 3), "has_outro": has_outro}
+    burned = work_dir / "burned.mov"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", joined_mp4.name, "-vf", f"ass={ass_path.name}",
+         "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p", "-r", str(fps),
+         "-c:a", "pcm_s24le", "-ar", "48000", "-ac", "2", burned.name],
+        cwd=str(work_dir), check=True,
+    )
+    pre_v = work_dir / "pre_v.mov"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", burned.name, "-t", f"{card_end:.4f}", "-an", "-c:v", "copy", pre_v.name],
+        cwd=str(work_dir), check=True,
+    )
+    dlg = work_dir / "dialogue_card.wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", burned.name, "-t", f"{card_end:.4f}", "-vn",
+         "-af", f"aresample=48000,apad=whole_dur={card_end:.4f}", "-c:a", "pcm_s24le", dlg.name],
+        cwd=str(work_dir), check=True,
+    )
+    if music_track:
+        if swells is None:
+            swells = detect_reveals(dlg, story_end) if music_cfg.get("auto_reveal_swells", True) else []
+        safe_print(f"[cut] Signature music bed: {Path(music_track).name} (v2 mix, swells {swells})")
+        mixed = work_dir / "mix_premixed.wav"
+        info["music"] = mix_music(
+            dlg, music_track, mixed, story_end, card_end, swells,
+            gap_below_speech_db=float(music_cfg.get("gap_below_speech_db", 4.0)),
+            duck_threshold=float(music_cfg.get("duck_threshold", 0.02)),
+            duck_ratio=float(music_cfg.get("duck_ratio", 4.0)),
+            duck_attack_ms=float(music_cfg.get("duck_attack_ms", 150.0)),
+            duck_release_ms=float(music_cfg.get("duck_release_ms", 400.0)),
+            hook_swell_db=float(music_cfg.get("hook_swell_db", 5.0)),
+            reveal_swell_db=float(music_cfg.get("reveal_swell_db", 4.0)),
+            cliffhanger_swell_db=float(music_cfg.get("cliffhanger_swell_db", 6.0)),
+            fade_in_s=float(music_cfg.get("fade_in_s", 0.5)),
+            fade_out_s=float(music_cfg.get("fade_out_s", 1.2)),
+        )
+    else:
+        mixed = dlg
+    ln = work_dir / "mix_ln.wav"
+    info["loudness"] = normalize_loudness(mixed, ln, target_lufs=lufs, tp=-1.5)
+    pre = work_dir / "pre_final.mov"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", pre_v.name, "-i", ln.name, "-map", "0:v", "-map", "1:a",
+         "-c:v", "copy", "-c:a", "pcm_s24le", "-shortest", pre.name],
+        cwd=str(work_dir), check=True,
+    )
+    if has_outro:
+        outro_seg = work_dir / "seg_outro.mp4"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", pre.name, "-i", outro_seg.name,
+             "-filter_complex",
+             "[0:v]setsar=1[v0];[1:v]setsar=1,fps=" + str(fps) + "[v1];[v0][v1]concat=n=2:v=1:a=0[v];"
+             "[0:a]aformat=channel_layouts=stereo:sample_rates=48000[a0];"
+             "[1:a]aformat=channel_layouts=stereo:sample_rates=48000[a1];[a0][a1]concat=n=2:v=0:a=1[a]",
+             "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", abitrate, "-ar", "48000", "-movflags", "+faststart", str(final_abs)],
+            cwd=str(work_dir), check=True,
+        )
+    else:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", pre.name, "-c:v", "copy", "-c:a", "aac", "-b:a", abitrate,
+             "-movflags", "+faststart", str(final_abs)],
+            cwd=str(work_dir), check=True,
+        )
+    # Keep the whole file (outro included) at or below -1.5 dBTP; only acts on peaks above the ceiling.
+    from .music_mix import loudness_stats
+    st = loudness_stats(final_abs)
+    if st["true_peak"] > -1.5:
+        tmp = work_dir / "peak_safe.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(final_abs), "-c:v", "copy",
+                        "-af", "aresample=192000,alimiter=limit=0.822:attack=5:release=50:level=disabled,aresample=48000",
+                        "-c:a", "aac", "-b:a", abitrate, "-movflags", "+faststart", str(tmp)], check=True)
+        tmp.replace(final_abs)
+        info["peak_limited"] = True
+    info["final_loudness"] = loudness_stats(final_abs)
+    return info
+
+
 def build_final_cut(
     script: Script,
     clips_dir: Path,
@@ -325,6 +461,9 @@ def build_final_cut(
     duck_db = float(cut_cfg.get("music_duck_db", -18.0))
     font_name = cut_cfg.get("font_name") or "DejaVu Sans"
     font_file = cut_cfg.get("font_file") or ""
+    grade_cfg = cfg.get("grade", {}) or {}
+    grade_filter = str(grade_cfg.get("filter", DEFAULT_GRADE_FILTER)) if grade_cfg.get("enabled", True) else ""
+    music_cfg = cfg.get("music", {}) or {}
 
     qc_shots = (qc_summary or {}).get("shots", {})
 
@@ -350,8 +489,11 @@ def build_final_cut(
 
         vf = (
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={fps},setsar=1,format=yuv420p"
+            f"crop={width}:{height},fps={fps},setsar=1"
         )
+        if grade_filter:
+            vf += "," + grade_filter
+        vf += ",format=yuv420p"
         if probe.get("has_audio"):
             cmd = [
                 "ffmpeg", "-v", "error", "-y",
@@ -445,48 +587,40 @@ def build_final_cut(
     ass_path = work_dir / "subs.ass"
     generate_ass_file(ass_path, script.hook_caption, hook_dur, all_cues, font_name, width=width, height=height)
 
-    # Burn subtitles + optional ducked music bed + loudnorm -14 LUFS
-    music_track = _find_music_track(cut_cfg.get("music_folder", ""))
+    # Untold Lives finishing law (v2): burn hook + subtitles, signature theme bed (v2 mix),
+    # -14 LUFS / -1.5 dBTP, outro keeps its own sound. See docs/UNTOLD_LIVES_LAW.md.
     final_abs = out_mp4.resolve()
-    if music_track:
-        safe_print(f"[cut] Mixing music bed: {music_track.name} (ducked {duck_db} dB)")
-        fade_start = max(0.0, story_end - 0.8)
-        af_complex = (
-            f"[0:a]aresample=48000,aformat=channel_layouts=stereo[voice];"
-            f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={duck_db}dB,"
-            f"afade=t=out:st={fade_start:.2f}:d=0.8[bgm];"
-            f"[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2,"
-            f"loudnorm=I={lufs}:TP=-1.5:LRA=11[aout]"
-        )
-        subprocess.run(
-            [
-                "ffmpeg", "-v", "error", "-y",
-                "-i", "joined.mp4",
-                "-stream_loop", "-1", "-i", str(music_track.resolve()),
-                "-vf", "ass=subs.ass",
-                "-filter_complex", af_complex,
-                "-map", "0:v", "-map", "[aout]",
-                "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", abitrate, "-movflags", "+faststart",
-                str(final_abs),
-            ],
-            cwd=str(work_dir),
-            check=True,
-        )
-    else:
-        subprocess.run(
-            [
-                "ffmpeg", "-v", "error", "-y",
-                "-i", "joined.mp4",
-                "-vf", "ass=subs.ass",
-                "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11",
-                "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", abitrate, "-movflags", "+faststart",
-                str(final_abs),
-            ],
-            cwd=str(work_dir),
-            check=True,
-        )
+    music_track = resolve_music_track(music_cfg, cut_cfg)
+    story_frames = sum(_frame_count(p) for p in seg_files[:len(seg_files) - (2 if outro_used else 1)])
+    story_end_exact = story_frames / float(fps)
+    card_frames = _frame_count(end_card_mp4)
+    card_end_exact = story_end_exact + card_frames / float(fps)
+    finish_info = finish_joined(
+        joined_mp4=joined_mp4,
+        ass_path=ass_path,
+        work_dir=work_dir,
+        final_abs=final_abs,
+        story_end=story_end_exact,
+        card_end=card_end_exact,
+        has_outro=bool(outro_used),
+        music_track=music_track,
+        music_cfg=music_cfg,
+        fps=fps, crf=crf, preset=preset, abitrate=abitrate, lufs=lufs,
+    )
+
+    # Sidecar for the episode join (clean story segments + cues, no card/outro/burned text)
+    story_segs = seg_files[:len(seg_files) - (2 if outro_used else 1)]
+    sidecar = {
+        "title": script.title,
+        "part_number": script.part_number,
+        "hook_caption": script.hook_caption,
+        "end_card_text": script.end_card_text or f"Part {script.part_number + 1}",
+        "fps": fps,
+        "story_segments": [p.name for p in story_segs],
+        "story_frames": story_frames,
+        "cues": [[round(a, 3), round(b, 3), t] for a, b, t in all_cues],
+    }
+    (work_dir / "part_timeline.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
 
     final_probe = ffprobe_clip(final_abs)
     sheet_path = final_abs.parent / "contact_sheet.jpg"
@@ -499,6 +633,8 @@ def build_final_cut(
         "final_mp4": str(final_abs),
         "contact_sheet": str(sheet_path) if sheet_path.exists() else "",
         "music_used": str(music_track) if music_track else None,
+        "finish": finish_info,
+        "grade": grade_filter or None,
         "outro_used": str(outro_used) if outro_used else None,
         "story_duration_seconds": story_end,
         "final_probe": final_probe,
@@ -513,6 +649,22 @@ def build_final_cut(
             "whisper_available": (qc_summary or {}).get("whisper_available", False),
         },
     }
+    # "A story of" Facebook caption + cover (Untold Lives law)
+    try:
+        from .episode import story_caption, make_cover
+        summ = (getattr(script, "posting_caption", "") or "").strip()
+        if summ.lower().startswith("a story of"):
+            summ = summ[len("a story of"):].lstrip("…. ")
+        cap = story_caption(script.title.split("—")[0].strip(), summ, f"Part {script.part_number}")
+        (final_abs.parent / "facebook_caption.txt").write_text(cap, encoding="utf-8")
+        frame = work_dir / "cover_frame.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(story_segs[0]), "-frames:v", "1", str(frame)], check=False)
+        cov = make_cover(frame, final_abs.parent / "cover.jpg", script.title.split("—")[0].strip(), script.hook_caption, f"Part {script.part_number}")
+        report["facebook_caption"] = str(final_abs.parent / "facebook_caption.txt")
+        report["cover"] = str(cov) if cov else None
+    except Exception as exc:  # never fail the film because of caption/cover
+        safe_print(f"[cut] caption/cover skipped: {exc}")
+
     report_path = final_abs.parent / "report.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     safe_print(f"[cut] Done: {final_abs} ({final_probe.get('duration')}s, {len(all_cues)} subtitle cues)")
