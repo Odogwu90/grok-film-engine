@@ -274,3 +274,17 @@ def make_http_handler(controller: FilmEngineController):
 
 
 def run_server(
+    host: str = "127.0.0.1",
+    port: int = 8766,
+    projects_dir: str | Path = "projects",
+    cfg: Optional[Dict[str, Any]] = None,
+    default_mock: bool = False,
+) -> None:
+    controller = FilmEngineController(projects_dir=projects_dir, cfg=cfg, default_mock=default_mock)
+    server = ThreadingHTTPServer((host, port), make_http_handler(controller))
+    safe_print(f"Grok Film Engine UI running at http://{host}:{port} (mock={default_mock})")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        safe_print("\nShutting down Grok Film Engine server.")
+        server.server_close()
