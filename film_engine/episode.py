@@ -4,7 +4,7 @@ join_episode([part_dir1, part_dir2, ...], out_dir, cfg)
   - uses each part's clean story segments (work/part_timeline.json + work/seg_*.mp4), so the
     middle "Part N" cards and outros are left out automatically
   - hard cuts between parts (no dissolves, no ghosting)
-  - one hook caption at the start (the first part's hook); later parts' hooks are dropped
+  - no on-screen hook caption (owner rule, 1 Jan 2027); dialogue subtitles only
   - subtitles of every part merged with timeline offsets
   - the last part's next-part teaser card, then the Untold Lives outro once at the end
   - signature theme with the v2 mix, light grade (already on the story segments), -14 LUFS
@@ -200,10 +200,10 @@ def join_episode(
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "joined.mp4"],
                    cwd=str(work), check=True)
 
-    # 4. one hook (first part) + merged subtitles
+    # 4. merged subtitles (no on-screen hook caption unless cut.hook_caption is true)
     ass = work / "subs.ass"
     generate_ass_file(ass, parts[0].get("hook_caption", ""), float(cut_cfg.get("hook_duration_seconds", 3.0)), cues,
-                      font_name, width=width, height=height)
+                      font_name, width=width, height=height, show_hook=bool(cut_cfg.get("hook_caption", False)))
 
     final = out_dir / "episode.mp4"
     music_cfg = cfg.get("music", {}) or {}

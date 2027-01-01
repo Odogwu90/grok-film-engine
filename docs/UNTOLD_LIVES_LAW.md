@@ -23,8 +23,8 @@ The music mix defaults below are the v2 values. v1 used a bed 12 dB under the di
 Part 2 audio gets a 30 ms fade-in at the join to avoid a click. Each part's segments are conformed to 30 fps CFR before joining.
 
 ## Picture
-- Hook caption only at the start: Part 1 hook "They insulted the gateman. / He owns the building." (0-3 s, Hook style).
-- Subtitles throughout: Part 1 cues unchanged; Part 2 cues shifted by +76.733 s; Part 2 hook line dropped. File: work/subs_episode.ass (same Sub/Hook styles as the parts).
+- NO on-screen hook caption (owner rule, 1 Jan 2027: Facebook's AI said it spoiled the movie). The opening hook music swell stays. Config: cut.hook_caption = false.
+- Subtitles throughout: Part 1 cues unchanged; Part 2 cues shifted by +76.733 s; no hook lines at all. File: work/subs_episode.ass (same Sub/Hook styles as the parts).
 - Subtle cinematic grade on the story only (card and outro untouched):
   eq=contrast=1.06:saturation=1.07:gamma=0.98, colorbalance=rs=0.02:bs=-0.02:rh=0.02:bh=-0.02, vignette=angle=PI/5
 

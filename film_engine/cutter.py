@@ -1,5 +1,5 @@
 """Tight-cut FFmpeg editor: trims dead heads/tails using speech timestamps, hard cuts,
-1080x1920 30 fps, 0-3s hook box, ASS burned-in subtitles, Part N end card,
+1080x1920 30 fps, no on-screen hook caption, ASS burned-in subtitles, Part N end card,
 optional ducked music bed (-18 dB), loudnorm -14 LUFS, contact sheet + report.json.
 """
 
@@ -180,8 +180,12 @@ def generate_ass_file(
     font_name: str,
     width: int = 1080,
     height: int = 1920,
+    show_hook: bool = False,
 ) -> Path:
-    """Write an ASS subtitle file with top hook box (0-3s) and centred white outlined subtitles."""
+    """Write an ASS subtitle file with centred white outlined dialogue subtitles.
+
+    The on-screen opening hook caption is OFF by default (owner, 1 Jan 2027: it spoiled the story).
+    It is only written when show_hook=True (config cut.hook_caption)."""
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -198,7 +202,7 @@ def generate_ass_file(
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     lines = [header]
-    if hook_caption.strip():
+    if show_hook and hook_caption.strip():
         hook_wrapped = _wrap_ass_text(hook_caption.strip(), max_chars=28)
         lines.append(
             f"Dialogue: 1,{_format_ass_time(0.0)},{_format_ass_time(hook_duration)},Hook,,0,0,0,,{hook_wrapped}\n"
@@ -583,11 +587,12 @@ def build_final_cut(
         check=True,
     )
 
-    # ASS subtitles + hook box
+    # ASS subtitles (no on-screen hook caption unless cut.hook_caption is true)
     ass_path = work_dir / "subs.ass"
-    generate_ass_file(ass_path, script.hook_caption, hook_dur, all_cues, font_name, width=width, height=height)
+    generate_ass_file(ass_path, script.hook_caption, hook_dur, all_cues, font_name, width=width, height=height,
+                      show_hook=bool(cut_cfg.get("hook_caption", False)))
 
-    # Untold Lives finishing law (v2): burn hook + subtitles, signature theme bed (v2 mix),
+    # Untold Lives finishing law (v2): burn subtitles (no hook caption), signature theme bed (v2 mix),
     # -14 LUFS / -1.5 dBTP, outro keeps its own sound. See docs/UNTOLD_LIVES_LAW.md.
     final_abs = out_mp4.resolve()
     music_track = resolve_music_track(music_cfg, cut_cfg)

@@ -81,7 +81,7 @@ Default pricing in `config.default.json` (configurable as xAI pricing changes):
 
 Every film is finished the same way:
 
-- Hook caption in the top box for the first 3 s, burned-in subtitles throughout.
+- Burned-in dialogue subtitles throughout (no on-screen hook caption).
 - Light cinematic grade on the story shots only (not on the Part card or the outro).
 - The signature theme `assets/music/untold_lives_theme.mp3` under the whole film up to the end of the Part card:
   in silent gaps about 4 dB under the speech level, ducked to about 18 dB under while people speak

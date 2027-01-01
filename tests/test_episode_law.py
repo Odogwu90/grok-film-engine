@@ -44,7 +44,7 @@ class TestEpisodeLaw(unittest.TestCase):
             self.assertEqual((v["width"], v["height"]), (1080, 1920))
             self.assertEqual(len(rep["joins_at_seconds"]), 1)
             ass = (out / "work" / "subs.ass").read_text(encoding="utf-8")
-            self.assertEqual(ass.count(",Hook,"), 1)
+            self.assertEqual(ass.count(",Hook,"), 0)  # no on-screen hook caption
             self.assertTrue((out / "facebook_caption.txt").read_text(encoding="utf-8").startswith("A story of"))
             self.assertTrue((out / "cover.jpg").exists())
             self.assertLessEqual(rep["finish"]["final_loudness"]["true_peak"], -1.4)

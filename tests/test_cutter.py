@@ -63,9 +63,11 @@ class TestCutterAndCore(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             ass_p = generate_ass_file(Path(td) / "subs.ass", "Hook line here.", 3.0, cues, "DejaVu Sans")
             txt = ass_p.read_text(encoding="utf-8")
-            self.assertIn("Style: Hook", txt)
+            self.assertNotIn(",Hook,", txt)  # no on-screen hook caption by default (1 Jan 2027)
             self.assertIn("Style: Sub", txt)
-            self.assertIn("Hook line here.", txt)
+            self.assertNotIn("Hook line here.", txt)
+            on = generate_ass_file(Path(td) / "subs_on.ass", "Hook line here.", 3.0, cues, "DejaVu Sans", show_hook=True)
+            self.assertIn("Hook line here.", on.read_text(encoding="utf-8"))
             self.assertIn("Are you deaf?", txt)
 
     def test_budget_cap_blocks_overspend(self):
