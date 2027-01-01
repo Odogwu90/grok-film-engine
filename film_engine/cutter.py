@@ -339,6 +339,73 @@ def resolve_music_track(music_cfg: Dict[str, Any], cut_cfg: Dict[str, Any]) -> O
     return None
 
 
+DEFAULT_WATERMARK: Dict[str, Any] = {
+    "enabled": True,
+    "text": "The Untold Lives",
+    "opacity": 0.58,
+    "font_size": 38,
+    "margin_top": 170,
+    "margin_right": 48,
+    "shadow": True,
+}
+
+
+def _watermark_font(wm_cfg: Dict[str, Any]) -> Optional[Path]:
+    """Bold font for the page watermark: Windows Arial Bold first, then Linux fallbacks."""
+    import os
+    import platform
+    cands: List[Path] = []
+    if wm_cfg.get("font_file"):
+        cands.append(Path(str(wm_cfg["font_file"])))
+    if platform.system() == "Windows":
+        win = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+        cands += [win / "arialbd.ttf", win / "segoeuib.ttf", win / "calibrib.ttf"]
+    cands += [
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
+    ]
+    for c in cands:
+        if c.is_file():
+            return c
+    return None
+
+
+def watermark_filter(wm_cfg: Optional[Dict[str, Any]], work_dir: Path, story_end: float,
+                     width: int = 1080, height: int = 1920) -> str:
+    """ffmpeg drawtext filter for the page watermark "The Untold Lives" (owner rule, 1 Jan 2027).
+
+    Small white bold text, ~58% opacity, soft shadow, top-right with safe margins, shown only on the
+    story shots (t < story_end): never on the teaser/THE END card or the Untold Lives outro.
+    Applied once, in the final finish (finish_joined), so joined episodes never get it twice.
+    Returns "" when disabled or when no font is found."""
+    import shutil
+    cfg = dict(DEFAULT_WATERMARK)
+    cfg.update(wm_cfg or {})
+    if not cfg.get("enabled", True) or not str(cfg.get("text", "")).strip():
+        return ""
+    font = _watermark_font(cfg)
+    if font is None:
+        safe_print("[cut] Watermark skipped: no bold font found")
+        return ""
+    local_font = Path(work_dir) / ("wm_font" + font.suffix)
+    if not local_font.exists():
+        shutil.copyfile(font, local_font)
+    text_file = Path(work_dir) / "wm_text.txt"
+    text_file.write_text(str(cfg["text"]).strip(), encoding="utf-8")
+    scale = float(height) / 1920.0
+    size = max(12, int(round(float(cfg.get("font_size", 38)) * scale)))
+    top = int(round(float(cfg.get("margin_top", 170)) * scale))
+    right = int(round(float(cfg.get("margin_right", 48)) * float(width) / 1080.0))
+    op = min(1.0, max(0.0, float(cfg.get("opacity", 0.58))))
+    shadow = f":shadowcolor=black@0.45:shadowx=2:shadowy=2" if cfg.get("shadow", True) else ""
+    return (
+        f"drawtext=fontfile={local_font.name}:textfile={text_file.name}:fontsize={size}:"
+        f"fontcolor=white@{op:.2f}{shadow}:x=w-tw-{right}:y={top}:"
+        f"enable='lt(t,{float(story_end):.4f})'"
+    )
+
+
 def finish_joined(
     joined_mp4: Path,
     ass_path: Path,
@@ -355,6 +422,9 @@ def finish_joined(
     abitrate: str = "192k",
     lufs: float = -14.0,
     swells: Optional[List[Tuple[float, float]]] = None,
+    watermark_cfg: Optional[Dict[str, Any]] = None,
+    width: int = 1080,
+    height: int = 1920,
 ) -> Dict[str, Any]:
     """Burn ASS onto joined (story + card [+ outro]), mix the signature theme under story + card only,
     normalise that part to -14 LUFS / -1.5 dBTP, then keep the outro with its own sound."""
@@ -362,8 +432,12 @@ def finish_joined(
 
     info: Dict[str, Any] = {"story_end": round(story_end, 3), "card_end": round(card_end, 3), "has_outro": has_outro}
     burned = work_dir / "burned.mov"
+    # Page watermark "The Untold Lives" on the story shots only (not on the teaser/THE END card or outro).
+    wm = watermark_filter(watermark_cfg if watermark_cfg is not None else DEFAULT_WATERMARK, work_dir, story_end, width, height)
+    info["watermark"] = (watermark_cfg or DEFAULT_WATERMARK).get("text", DEFAULT_WATERMARK["text"]) if wm else None
+    vf_burn = f"ass={ass_path.name}" + ("," + wm if wm else "")
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", joined_mp4.name, "-vf", f"ass={ass_path.name}",
+        ["ffmpeg", "-v", "error", "-y", "-i", joined_mp4.name, "-vf", vf_burn,
          "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p", "-r", str(fps),
          "-c:a", "pcm_s24le", "-ar", "48000", "-ac", "2", burned.name],
         cwd=str(work_dir), check=True,
@@ -611,6 +685,8 @@ def build_final_cut(
         music_track=music_track,
         music_cfg=music_cfg,
         fps=fps, crf=crf, preset=preset, abitrate=abitrate, lufs=lufs,
+        watermark_cfg=cfg.get("watermark"),
+        width=width, height=height,
     )
 
     # Sidecar for the episode join (clean story segments + cues, no card/outro/burned text)

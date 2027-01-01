@@ -97,6 +97,15 @@
     "fade_in_s": 0.5,
     "fade_out_s": 1.2
   },
+  "watermark": {
+    "enabled": true,
+    "text": "The Untold Lives",
+    "opacity": 0.58,
+    "font_size": 38,
+    "margin_top": 170,
+    "margin_right": 48,
+    "shadow": true
+  },
   "grade": {
     "enabled": true,
     "filter": "eq=contrast=1.06:saturation=1.07:gamma=0.98,colorbalance=rs=0.02:bs=-0.02:rh=0.02:bh=-0.02,vignette=angle=PI/5"

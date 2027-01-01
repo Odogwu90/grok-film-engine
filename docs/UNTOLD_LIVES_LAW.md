@@ -60,3 +60,11 @@ Defaults (v2):
 ## Proposed engine law (after approval)
 - config: music.enabled = true, music.default = branding/untold_lives_theme.mp3, bed_below_db 12, duck threshold 0.03 / ratio 6, hook swell +5 dB (0-3 s), cliffhanger swell +6 dB (last 6 s before the Part card), fade in 0.5 s, fade out 1.2 s, target -14 LUFS.
 - Episode mode: join consecutive parts with hard cuts, drop the middle end cards and outros, keep one hook at the start, one teaser card and one outro at the end.
+
+## Page watermark (owner rule, 1 Jan 2027)
+- Every NEW film carries the page watermark **"The Untold Lives"**: small, white, bold, about 58% opacity, soft shadow, top-right corner.
+- Safe margins for 1080x1920: about 170 px from the top and 48 px from the right (clear of the Facebook/Reels top bar and right-side buttons, and far from the subtitles at the bottom).
+- Visible through all story shots for the whole film, but NOT over the teaser/THE END card or the Untold Lives outro (they already carry the branding).
+- Burned once, in the final finish (finish_joined in film_engine/cutter.py), which both the single-film cut and the episode join use. Parts are joined from clean segments, so an episode never gets the watermark twice.
+- Config (default ON): "watermark": {"enabled": true, "text": "The Untold Lives", "opacity": 0.58, "font_size": 38, "margin_top": 170, "margin_right": 48, "shadow": true}. Font: Windows C:\Windows\Fonts\arialbd.ttf, Linux DejaVu/Liberation Sans Bold.
+- Films finished before 1 Jan 2027 (The Rich Gateman) are not re-rendered.

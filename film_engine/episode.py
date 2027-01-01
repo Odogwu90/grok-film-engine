@@ -210,7 +210,8 @@ def join_episode(
     music_track = resolve_music_track(music_cfg, cut_cfg)
     info = finish_joined(work / "joined.mp4", ass, work, final.resolve(), story_end, card_end, bool(outro_used),
                          music_track, music_cfg, fps=fps, crf=crf, preset=preset, abitrate=abitrate,
-                         lufs=float(cut_cfg.get("target_lufs", -14.0)), swells=swells)
+                         lufs=float(cut_cfg.get("target_lufs", -14.0)), swells=swells,
+                         watermark_cfg=cfg.get("watermark"), width=width, height=height)
 
     # 5. caption + cover
     caption = story_caption(title, summary, episode_label)
